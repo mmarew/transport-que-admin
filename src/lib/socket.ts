@@ -27,7 +27,9 @@ async function clearSessionOnUnauthorizedSocket() {
     ]);
     store.dispatch(logout());
   } catch (err) {
-    console.error("[WebSocket] Failed to clear session:", err);
+    if (import.meta.env.DEV) {
+      console.error("[WebSocket] Failed to clear session:", err);
+    }
   }
 }
 
@@ -56,7 +58,9 @@ const debouncedInvalidate = (isOrgEvent = false) => {
             ];
         store.dispatch(api.util.invalidateTags(tagsToInvalidate));
       } catch (err) {
-        console.error("[WebSocket] Failed to invalidate RTK Query tags:", err);
+        if (import.meta.env.DEV) {
+          console.error("[WebSocket] Failed to invalidate RTK Query tags:", err);
+        }
       }
     },
     isOrgEvent ? 100 : 250,
@@ -165,12 +169,16 @@ export function connectSocket(
   });
 
   socket.on("disconnect", (reason) => {
-    console.warn("[WebSocket] Disconnected:", reason);
+    if (import.meta.env.DEV) {
+      console.warn("[WebSocket] Disconnected:", reason);
+    }
     useQueueAdminStore.getState().setSocketConnected(false);
   });
 
   socket.on("connect_error", (err) => {
-    console.warn("[WebSocket] Connection error:", err.message);
+    if (import.meta.env.DEV) {
+      console.warn("[WebSocket] Connection error:", err.message);
+    }
     useQueueAdminStore.getState().setSocketConnected(false);
     // Session cookie invalid/expired: stop retrying and end the session.
     // An endless reconnect loop just hammers the backend and risks rate limits.
@@ -238,7 +246,9 @@ export function connectSocket(
           try {
             handler(parsed as any);
           } catch (err) {
-            console.error("Error in queue event listener:", err);
+            if (import.meta.env.DEV) {
+              console.error("Error in queue event listener:", err);
+            }
           }
         });
       }

@@ -12,7 +12,9 @@
     "lint": "eslint . --ext ts,tsx --max-warnings 0",
     "lint:fix": "eslint . --ext ts,tsx --fix",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:csp": "node scripts/check-csp-sync.mjs",
+    "verify:headers": "bash scripts/verify-security-headers.sh"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.7.1",
@@ -32,7 +34,7 @@
     "react-router-dom": "^7.18.2",
     "socket.io-client": "^4.8.3",
     "sonner": "^2.0.7",
-    "zod": "^4.4.3",
+    "zod": "^4.6.6",
     "zustand": "^5.0.14"
   },
   "devDependencies": {

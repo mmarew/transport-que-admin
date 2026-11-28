@@ -265,10 +265,18 @@
   transform: scale(1.04);
 }
 
-.mc-avatar-img {
+.mc-avatar-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  background: #0b4d6d;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  user-select: none;
 }
 
 /* ─── Main Content & Title Row ───────────────────────────────────────── */

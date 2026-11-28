@@ -13,9 +13,10 @@
 
 const appAPIs = {
     // ── Auth ──────────────────────────────────────────────────────────────
-    // NOTE: login and OTP verification deliberately send no roleId — the
-    // backend resolves the account's own role from UserRole so a role 12
-    // dispatcher can sign in here (see src/services/auth.service.ts).
+    // NOTE: login/OTP request bodies still carry a client roleId for backend
+    // compatibility (see src/services/auth.service.ts). The backend MUST
+    // derive the role from the session/UserRole before those fields can be
+    // removed; a role-12 dispatcher must not be blocked by a hardcoded 11.
     loginAPI: "/user/loginUser",
     verifyOtpAPI: "/user/verifyUserByOTP",
     registerUserAPI: "/user/createUser",

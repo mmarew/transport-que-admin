@@ -81,7 +81,9 @@ export function CreateOrgModal({ onClose, onCreated, onCreate }: CreateOrgModalP
       onCreated?.();
       onClose();
     } catch (err: unknown) {
-      console.error("[CreateOrgModal] onCreate error:", err);
+      if (import.meta.env.DEV) {
+        console.error("[CreateOrgModal] onCreate error:", err);
+      }
       toast.error(parseError(err));
     } finally {
       setIsPending(false);

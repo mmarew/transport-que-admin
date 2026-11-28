@@ -193,7 +193,9 @@ export function DispatchModal({
         payload.shipperRequestUniqueId = cleanShipperReqId;
       }
 
-      console.log("[Dispatch] Sending POST /api/queue/dispatch payload:", payload);
+      if (import.meta.env.DEV) {
+        console.log("[Dispatch] Sending POST /api/queue/dispatch payload:", payload);
+      }
       const res = await dispatchMutation(payload).unwrap();
 
       const queueNum = res?.data?.queueNumber;
@@ -206,13 +208,8 @@ export function DispatchModal({
       onDispatched?.();
       onClose();
     } catch (err: unknown) {
-      const errObj = typeof err === "object" && err !== null ? (err as Record<string, any>) : null;
-      const backendMessage = errObj?.data?.message || errObj?.message;
-      if (backendMessage) {
-        toast.error(backendMessage);
-      } else {
-        toast.error(parseError(err));
-      }
+      // Backend messages may embed driver/phone data; parseError allow-lists them.
+      toast.error(parseError(err));
     }
   };
 

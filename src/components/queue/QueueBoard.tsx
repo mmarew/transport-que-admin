@@ -61,7 +61,8 @@ export function QueueBoard({
   const [viewMode, setViewMode] = useState<"byType" | "all">("byType");
 
   useEffect(() => {
-    if (status) {
+    // The status payload contains driver names/phones: dev diagnostics only.
+    if (import.meta.env.DEV && status) {
       console.log("[QueueBoard] status payload:", status);
       console.log(
         "[QueueBoard] available queues:",

@@ -1,4 +1,5 @@
 import { api } from "../lib/api";
+import { OTP_ERROR_MESSAGE } from "../utils/parseError";
 import {
   QUEUE_ORG_ADMIN_ROLE,
   type LoginResponse,
@@ -8,10 +9,11 @@ import {
 /**
  * Request a login OTP for an existing user.
  *
- * roleId is deliberately NOT sent. The backend resolves the account's own role
- * from UserRole, so a queue dispatcher (role 12) can sign in here just as a
- * queue org admin (role 11) can. Asserting 11 client-side made every dispatcher
- * fail with "user not found in this role".
+ * roleId/statusId are still sent for compatibility with the current backend:
+ * loginUser filters UserRole by roleId when it is supplied, so asserting 11
+ * would block a role-12 dispatcher. The backend MUST derive the role from the
+ * authenticated session/UserRole instead of trusting this client value; remove
+ * these fields only after that server-side change is deployed.
  */
 export const requestLoginOtp = (phoneNumber: string) =>
   api.post<LoginResponse>("/user/loginUser", {
@@ -20,13 +22,23 @@ export const requestLoginOtp = (phoneNumber: string) =>
     statusId: 1,
   });
 
-/** Verify an OTP and receive a JWT token. Role resolved server-side. */
-export const verifyOtp = (phoneNumber: string, OTP: string) =>
-  api.post<VerifyOtpResponse>("/user/verifyUserByOTP", {
+/**
+ * Verify an OTP and receive a JWT. The OTP stays a 6-digit string — Number()
+ * would strip leading zeroes (and silently coerce junk) before validation.
+ * The backend must derive the role from the session/UserRole, not from the
+ * client-supplied roleId still present here for compatibility.
+ */
+export const verifyOtp = (phoneNumber: string, OTP: string) => {
+  const code = OTP.trim();
+  if (!/^\d{6}$/.test(code)) {
+    throw new Error(OTP_ERROR_MESSAGE);
+  }
+  return api.post<VerifyOtpResponse>("/user/verifyUserByOTP", {
     phoneNumber,
     roleId: QUEUE_ORG_ADMIN_ROLE,
-    OTP: Number(OTP),
+    OTP: code,
   });
+};
 
 /**
  * Create a new user account (registration).

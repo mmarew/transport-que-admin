@@ -42,9 +42,10 @@ refresh-token flow, so "reauth" means logout.
 That is the policy working, not a session bug. Test with a role 11 or role 12
 account to see the long-session behaviour this console actually ships with.
 
-Role 12 is resolved server-side: the console does **not** send a `roleId` on
-login or OTP verification (`src/services/auth.service.ts`), so a dispatcher and
-an org admin can both sign in.
+Role 12 must be resolved server-side. The console still sends a `roleId` on
+login/OTP verification for backend compatibility (`src/services/auth.service.ts`),
+but the backend must derive the session role from `UserRole` rather than trusting
+that client value; otherwise a dispatcher asserted as role 11 cannot sign in.
 
 ## Setup
 
@@ -67,6 +68,14 @@ VITE_PHOTON_URL=https://photon.komoot.io/api/   # optional geocoder (place searc
 - `npm run build` — `tsc -b && vite build`
 - `npm run lint` — oxlint
 - `npm run preview` — preview production build
+- `npm run check:csp` — verify CSP source, JSON-LD hash and nginx config agree
+- `npm run verify:headers` — verify anti-clickjacking headers on the deployed host
+
+## Deployment security headers
+
+Browsers ignore `frame-ancestors` in a `<meta>` CSP, so anti-clickjacking must be enforced by the web server. `deploy/nginx.conf` sends `Content-Security-Policy: ...; frame-ancestors 'none'` and `X-Frame-Options: DENY` on every response for `queue.dynamicsroute.tech`. `vite dev` and `vite preview` apply the same headers locally.
+
+After installing the nginx config, run `npm run verify:headers`.
 
 ## Docs
 

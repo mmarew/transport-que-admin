@@ -161,6 +161,104 @@ function interpolateRoute(points: [number, number][], pct: number): {
   return { travelled, remaining, currentPos };
 }
 
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+/**
+ * Marker DOM is built with DOM APIs only. Backend-derived strings are always
+ * assigned via textContent / setAttribute so they can never be parsed as HTML
+ * (including quote break-outs in title attributes).
+ */
+const markerElement = (
+  tag: "div" | "span",
+  className: string,
+  text?: string,
+): HTMLElement => {
+  const element = document.createElement(tag);
+  element.setAttribute("class", className);
+  if (text !== undefined) element.textContent = text;
+  return element;
+};
+
+const svgElement = (tag: string, attrs: Record<string, string>): SVGElement => {
+  const element = document.createElementNS(SVG_NAMESPACE, tag);
+  for (const [name, value] of Object.entries(attrs)) {
+    element.setAttribute(name, value);
+  }
+  return element;
+};
+
+const createPinMarker = (
+  variant: "start" | "end",
+  title: string,
+  subtitle: string,
+): HTMLElement => {
+  const root = markerElement(
+    "div",
+    `driver-leaflet-pin driver-leaflet-pin--${variant}`,
+  );
+  const dotClass =
+    variant === "end"
+      ? "driver-leaflet-dot driver-leaflet-dot--dest"
+      : "driver-leaflet-dot";
+  const card = markerElement("div", "driver-leaflet-card");
+  card.append(
+    markerElement("span", "driver-leaflet-title", title),
+    markerElement("span", "driver-leaflet-sub", subtitle),
+  );
+  root.append(markerElement("div", dotClass), card);
+  return root;
+};
+
+const TRUCK_PATHS = [
+  "M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2",
+  "M15 18H9",
+  "M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14",
+];
+
+const createTruckMarker = (
+  driverName: string,
+  statusLabel: string,
+  detail: string,
+  isCompleted: boolean,
+): HTMLElement => {
+  const root = markerElement(
+    "div",
+    isCompleted
+      ? "driver-leaflet-truck-wrap driver-leaflet-truck-wrap--completed"
+      : "driver-leaflet-truck-wrap",
+  );
+
+  const circle = markerElement("div", "driver-leaflet-truck-circle");
+  circle.setAttribute("title", `${driverName} - ${statusLabel}`);
+
+  const svg = svgElement("svg", {
+    width: "15",
+    height: "15",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "2.5",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+  });
+  for (const d of TRUCK_PATHS) {
+    svg.append(svgElement("path", { d }));
+  }
+  svg.append(
+    svgElement("circle", { cx: "17", cy: "18", r: "2" }),
+    svgElement("circle", { cx: "7", cy: "18", r: "2" }),
+  );
+  circle.append(svg);
+
+  const card = markerElement("div", "driver-leaflet-truck-card");
+  card.append(
+    markerElement("span", "driver-leaflet-truck-name", driverName),
+    markerElement("span", "driver-leaflet-truck-sub", detail),
+  );
+  root.append(circle, card);
+  return root;
+};
+
 export const DriverLocationMap: React.FC<DriverLocationMapProps> = ({ model }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -313,15 +411,11 @@ export const DriverLocationMap: React.FC<DriverLocationMapProps> = ({ model }) =
     // 1. Origin Marker
     const originIcon = L.divIcon({
       className: "driver-leaflet-origin-marker",
-      html: `
-        <div class="driver-leaflet-pin driver-leaflet-pin--start">
-          <div class="driver-leaflet-dot"></div>
-          <div class="driver-leaflet-card">
-            <span class="driver-leaflet-title">${model.route.origin}</span>
-            <span class="driver-leaflet-sub">Pickup · ${model.departedTime.replace(" EAT", "")}</span>
-          </div>
-        </div>
-      `,
+      html: createPinMarker(
+        "start",
+        model.route.origin,
+        `Pickup · ${model.departedTime.replace(" EAT", "")}`,
+      ),
       iconSize: [140, 42],
       iconAnchor: [8, 8],
     });
@@ -330,17 +424,11 @@ export const DriverLocationMap: React.FC<DriverLocationMapProps> = ({ model }) =
     // 2. Destination Marker
     const destIcon = L.divIcon({
       className: "driver-leaflet-dest-marker",
-      html: `
-        <div class="driver-leaflet-pin driver-leaflet-pin--end">
-          <div class="driver-leaflet-dot driver-leaflet-dot--dest"></div>
-          <div class="driver-leaflet-card">
-            <span class="driver-leaflet-title">${model.route.destination}</span>
-            <span class="driver-leaflet-sub">${
-              isTripCompleted ? "Delivered" : "Delivery"
-            } · ${model.estimatedArrival.replace(" EAT", "")}</span>
-          </div>
-        </div>
-      `,
+      html: createPinMarker(
+        "end",
+        model.route.destination,
+        `${isTripCompleted ? "Delivered" : "Delivery"} · ${model.estimatedArrival.replace(" EAT", "")}`,
+      ),
       iconSize: [140, 42],
       iconAnchor: [8, 8],
     });
@@ -370,29 +458,14 @@ export const DriverLocationMap: React.FC<DriverLocationMapProps> = ({ model }) =
     // 4. Vehicle Marker
     const vehicleIcon = L.divIcon({
       className: "driver-leaflet-truck-marker",
-      html: `
-        <div class="driver-leaflet-truck-wrap ${
-          isTripCompleted ? "driver-leaflet-truck-wrap--completed" : ""
-        }">
-          <div class="driver-leaflet-truck-circle" title="${model.driverName} - ${model.driverStatus.label}">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
-              <path d="M15 18H9"/>
-              <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
-              <circle cx="17" cy="18" r="2"/>
-              <circle cx="7" cy="18" r="2"/>
-            </svg>
-          </div>
-          <div class="driver-leaflet-truck-card">
-            <span class="driver-leaflet-truck-name">${model.driverName}</span>
-            <span class="driver-leaflet-truck-sub">${
-              isTripCompleted
-                ? `Completed · Delivered at ${model.route.destination}`
-                : `${model.route.corridor} · ${model.remainingDistanceKm} km remaining`
-            }</span>
-          </div>
-        </div>
-      `,
+      html: createTruckMarker(
+        model.driverName,
+        model.driverStatus.label,
+        isTripCompleted
+          ? `Completed · Delivered at ${model.route.destination}`
+          : `${model.route.corridor} · ${model.remainingDistanceKm} km remaining`,
+        isTripCompleted,
+      ),
       iconSize: [180, 48],
       iconAnchor: [16, 16],
     });

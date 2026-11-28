@@ -19,20 +19,22 @@ export function ProtectedRoute({
 }: ProtectedRouteProps) {
   const { auth } = useAuth();
   const location = useLocation();
-  // Not logged in → go to login
-  if (!auth?.userData) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
-  //if there is auth get list of orgs that the user has
+  // Always call the hook; `skip` keeps it idle without auth or on /setup-org.
   const {
     data: orgsData,
     isLoading: orgsLoading,
     isFetching: orgsFetching,
     isSuccess: orgsSuccess,
     isError: orgsError,
+    refetch: refetchOrgs,
   } = useListQueueOrganizationsQuery(undefined, {
     skip: !auth?.userData || !requireOrg,
   });
+
+  // Not logged in → go to login
+  if (!auth?.userData) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
 
   // Already on /setup-org or requireOrg=false → no need to check
   if (!requireOrg) {
@@ -45,14 +47,28 @@ export function ProtectedRoute({
     return null;
   }
 
-  const hasOrg = orgsSuccess
-    ? hasOrganizationData(orgsData)
-    : orgsError
-      ? true // On error, allow through — don't block user indefinitely
-      : false;
+  // A transport/server error is *not* proof that the user has no org. Never
+  // fail open in that case: show a retry state instead of mounting protected
+  // content with an unverified authorization decision.
+  if (orgsError) {
+    return (
+      <div className="protected-route-error" role="alert">
+        <p>We couldn&apos;t verify your organization access. Please try again.</p>
+        <button
+          type="button"
+          onClick={() => {
+            void refetchOrgs();
+          }}
+          disabled={orgsFetching}
+        >
+          {orgsFetching ? "Retrying…" : "Try again"}
+        </button>
+      </div>
+    );
+  }
 
-  // No org found → must set one up first
-  if (!hasOrg) {
+  // A successful (non-error) response is the only authoritative "no org".
+  if (!orgsSuccess || !hasOrganizationData(orgsData)) {
     return <Navigate to="/setup-org" replace />;
   }
 

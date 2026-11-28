@@ -130,12 +130,14 @@ export function ShipperRequestsModal({
           : t("orders.driverRequestAccepted", "Driver request accepted successfully")
       );
     } catch (err: any) {
-      console.error(
-        isCompany
-          ? "Failed to accept company request:"
-          : "Failed to accept driver request:",
-        err
-      );
+      if (import.meta.env.DEV) {
+        console.error(
+          isCompany
+            ? "Failed to accept company request:"
+            : "Failed to accept driver request:",
+          err
+        );
+      }
       toast.error(parseError(err));
     } finally {
       setAcceptingDriverId(null);

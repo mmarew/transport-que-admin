@@ -208,7 +208,9 @@ export function OrdersPage() {
           }));
         })
         .catch((err: any) => {
-          console.error("Failed to load batch details:", err);
+          if (import.meta.env.DEV) {
+            console.error("Failed to load batch details:", err);
+          }
         })
         .finally(() => {
           setLoadingBatchUids((prev) => {

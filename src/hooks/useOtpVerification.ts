@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useAuth } from "../context/AuthContext";
 import { verifyOtp, requestLoginOtp } from "../services/auth.service";
-import parseError from "../utils/parseError";
+import parseError, { OTP_ERROR_MESSAGE } from "../utils/parseError";
 import { maskPhoneNumber } from "../utils/phoneFormatter";
 
 export const OTP_LENGTH = 6;
@@ -105,10 +105,12 @@ export function useOtpVerification({
           const fromPath = location.state?.from?.pathname || "/dashboard";
           navigate(fromPath, { replace: true });
         }
-      } catch (err: unknown) {
+      } catch {
         hasSucceededRef.current = false;
         lastSubmittedOtpRef.current = "";
-        const msg = parseError(err);
+        // Never surface backend auth details here: an unknown user, a wrong
+        // code and a locked account must be indistinguishable to the caller.
+        const msg = OTP_ERROR_MESSAGE;
         toast.error(msg);
         setOtpError(msg);
         resetDigits();

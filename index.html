@@ -2,6 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!--
+      The production CSP meta tag is injected by `injectCsp` in vite.config.ts.
+      Anti-clickjacking is enforced by the HTTP headers in deploy/nginx.conf:
+      browsers ignore frame-ancestors in meta tags.
+    -->
     <link
       rel="icon"
       type="image/svg+xml"
@@ -24,8 +29,9 @@
       content="queue admin, dispatch queue management, fleet management, driver queue, shipper requests, transport dispatch, logistics admin, real-time dispatch, Dynamics Route"
     />
     <meta name="author" content="Dynamics Route" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="googlebot" content="index, follow" />
+    <!-- Authenticated admin console: no public pages to index. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="googlebot" content="noindex, nofollow" />
     <link rel="canonical" href="https://queue.dynamicsroute.tech/" />
 
     <!-- Browser / PWA -->
@@ -82,7 +88,7 @@
         "publisher": {
           "@type": "Organization",
           "name": "Dynamics Route",
-          "url": "https://dev.dynamicsroute.tech/"
+          "url": "https://queue.dynamicsroute.tech/"
         }
       }
     </script>

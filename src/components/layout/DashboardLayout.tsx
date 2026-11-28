@@ -6,6 +6,13 @@ import Sidebar, { type QueueSidebarTab } from "./Sidebar";
 import { useAuth } from "../../context/AuthContext";
 import "../../styles/dashboard.css";
 
+/** Local initials keep the user's full name out of third-party avatar URLs. */
+const getInitials = (name: string): string => {
+  const parts = name.trim().split(/\s+/).filter(Boolean).slice(0, 2);
+  if (parts.length === 0) return "?";
+  return parts.map((part) => Array.from(part)[0]?.toUpperCase() ?? "").join("");
+};
+
 interface DashboardLayoutProps {
   children?: React.ReactNode;
   title?: string;
@@ -39,9 +46,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   }, []);
 
   const userName = auth?.userData?.fullName || t("layout.defaultUserName");
-  const userAvatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(
-    userName,
-  )}&background=0B4D6D&color=ffffff&bold=true`;
+  const userInitials = getInitials(userName);
 
   return (
     <div
@@ -75,13 +80,12 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             <button
               className="mc-avatar-btn"
               title={userName}
+              aria-label={userName}
               onClick={() => navigate("/settings")}
             >
-              <img
-                src={userAvatarUrl}
-                alt={userName}
-                className="mc-avatar-img"
-              />
+              <span className="mc-avatar-initials" aria-hidden="true">
+                {userInitials}
+              </span>
             </button>
           </div>
         </header>
