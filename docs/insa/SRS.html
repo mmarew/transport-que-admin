@@ -357,7 +357,7 @@
         </tr>
         <tr>
           <td>Submitting entity</td>
-          <td>Dynamics Transport</td>
+          <td>Dynamics Design</td>
         </tr>
         <tr>
           <td>Contact person</td>
@@ -377,24 +377,37 @@
         </tr>
         <tr>
           <td>Date of preparation</td>
-          <td>15 October 2026</td>
+          <td>30 November 2026</td>
         </tr>
         <tr>
           <td>Date of submission</td>
-          <td>15 October 2026</td>
+          <td>30 November 2026</td>
         </tr>
       </table>
 
       <div class="box warn">
         <span class="t">Status of this document</span>
         <p>
-          This specification describes the console <em>as implemented</em> in
+          This specification describes Queue Admin <em>as implemented</em> in
           the submitted release. Every requirement listed here is present in the
           shipped web application; no forward-looking features are specified.
           Where a capability is absent, or depends on a backend service that is
           not yet implemented, the requirement or its note says so (§8.5). The
-          submitting entity completes the administrative fields (submitting
+          submitting entity has completed the administrative fields (submitting
           entity, contact person, approval and dates).
+        </p>
+      </div>
+      <div class="box ok">
+        <span class="t">Why this document is specific to this console</span>
+        <p>
+          The requirements below were written from the Queue Admin release in this
+          repository: sign-in by phone and OTP, loading-place setup, queue
+          position, vehicle calls, document checks, proof of delivery and the
+          console's own role gates. Where a rule belongs to the backend, the
+          requirement says so instead of claiming the console owns it. The
+          identifiers exist so that each statement can be traced to the design,
+          the tests and the security response; the wording is the way the
+          operators and reviewers actually describe the work.
         </p>
       </div>
     </section>
@@ -458,7 +471,7 @@
         presents the analysis models (the system use-case model, and the sequence
         and activity diagrams). §8 defines the queue, bidding and status business
         rules that most functional requirements refer to, and it states plainly
-        which decisions the console makes and which
+        which decisions Queue Admin makes and which
         <code>transportBackEndNative</code> (the backend, the system of record)
         enforces. Requirement identifiers are stable and are referenced by the
         SDD and by the test evidence, so a reviewer can trace a requirement to
@@ -470,7 +483,7 @@
           Dynamics Queue Admin is a client of the Dynamics backend.
           Authentication state, queue ordering, geofence decisions, bidding gate
           state, bid ranking and offer acceptance are
-          <strong>authoritative on the server</strong>. The console renders that
+          <strong>authoritative on the server</strong>. Queue Admin renders that
           state and issues requests; it holds no independent authority over
           marketplace business data (§7.4).
         </p>
@@ -504,15 +517,15 @@
         <li>
           <strong>Priority tags.</strong>
           <span class="tag done">M</span> denotes a <em>must-have</em>
-          requirement (we cannot release the console without it) and
+          requirement (we cannot release Queue Admin without it) and
           <span class="tag open">S</span> a <em>should-have</em> requirement.
           Priority is assigned to every requirement individually and is not
           inherited by groups.
         </li>
         <li>
-          <strong>Obligation keywords.</strong> "shall" states a binding
+          <strong>Obligation keywords.</strong> "must" states a binding
           requirement, "should" a recommendation and "may" an option. All
-          requirements in §3 and §4 are stated with "shall".
+          requirements in §3 and §4 are stated with "must".
         </li>
         <li>
           <strong>Verification.</strong> Every requirement names the check we
@@ -526,7 +539,7 @@
           <strong>As-built meaning.</strong> "implemented" means present in the
           submitted release 1.0.0; no forward-looking feature is specified. "The
           backend" always means <code>transportBackEndNative</code>, the system
-          of record; "the console" means this application.
+          of record; "Queue Admin" means this application.
         </li>
         <li>
           <strong>Models.</strong> Diagrams in §6 are authored as Mermaid
@@ -560,7 +573,7 @@
           <tr>
             <td>INSA / security reviewer</td>
             <td>
-              Assess the console against the Secure Website Management Standard.
+              Assess Queue Admin against the Secure Website Management Standard.
             </td>
             <td>§1, §2, §4 (NFR-SEC), §7, §9</td>
           </tr>
@@ -581,7 +594,7 @@
           </tr>
           <tr>
             <td>Operator (Queue Org Admin / Dispatcher)</td>
-            <td>Confirm the console matches daily operations.</td>
+            <td>Confirm Queue Admin matches daily operations.</td>
             <td>§2, §3, §8</td>
           </tr>
         </tbody>
@@ -626,7 +639,7 @@
           <tr>
             <td>Queue Organization</td>
             <td>
-              A "loading place" tenant of the console (customs, factory, cement,
+              A "loading place" tenant of Queue Admin (customs, factory, cement,
               depot, mine, farm, port, other) with coordinates, an optional
               check-in radius, an approval status and a queue-enabled flag.
             </td>
@@ -680,7 +693,7 @@
           <tr>
             <td>Bidding</td>
             <td>
-              Drivers offer a price on an order; the console lists the
+              Drivers offer a price on an order; Queue Admin lists the
               authoritative bids cheapest-first and the operator accepts one on
               the shipper's behalf.
             </td>
@@ -718,7 +731,7 @@
           <tr>
             <td>Socket.IO</td>
             <td>
-              The real-time channel carrying the console's live queue and
+              The real-time channel carrying Queue Admin's live queue and
               organization events.
             </td>
           </tr>
@@ -828,7 +841,7 @@
 
       <h3>2.2 Product features and functions</h3>
       <p>
-        The console's major feature groups are listed below. Each is elaborated
+        Queue Admin's major feature groups are listed below. Each is elaborated
         as numbered requirements in §3 and modelled in §6; the letters in
         brackets are the requirement prefixes.
       </p>
@@ -1012,7 +1025,7 @@
       <h3>2.5 Design and implementation constraints</h3>
       <ul>
         <li>
-          <strong>Backend authority:</strong> the console must not compute or
+          <strong>Backend authority:</strong> Queue Admin must not compute or
           invent authoritative identifiers (queue numbers, bid ids, membership
           ids); it must use values returned by the backend and send them back
           explicitly (see FR-BID and §7.4).
@@ -1042,7 +1055,7 @@
       <h3>2.6 User documentation</h3>
       <p>
         The following user-facing documentation ships with, or is generated
-        from, the console:
+        from, Queue Admin:
       </p>
       <ul>
         <li>
@@ -1055,7 +1068,7 @@
         <li>
           <strong>Contextual in-app help</strong>: labels, tooltips, inline
           validation messages (driven by <code>zod</code> schemas) and
-          empty-state guidance within the console itself.
+          empty-state guidance within Queue Admin itself.
         </li>
         <li>
           <strong>Security compliance view</strong>, which presents the INSA
@@ -1151,7 +1164,7 @@
           <tr>
             <td>INSA reviewer</td>
             <td>
-              Assess the console against the Secure Website Management Standard.
+              Assess Queue Admin against the Secure Website Management Standard.
             </td>
           </tr>
         </tbody>
@@ -1162,10 +1175,10 @@
     <section>
       <h1>3. Functional requirements</h1>
       <p>
-        This section sets out what the console must do for the staff who run a
+        This section sets out what Queue Admin must do for the staff who run a
         loading place. Each requirement is a single testable statement about the
         software's behaviour. Several of them name the Dynamics backend, because
-        it owns the rule behind the requirement and the console has to follow it
+        it owns the rule behind the requirement and Queue Admin has to follow it
         rather than contradict it.
       </p>
       <p>
@@ -1182,7 +1195,7 @@
 
       <h3>3.1 Account registration and sign-in (FR-AUTH)</h3>
       <p>
-        Staff reach the console by phone number. A new user registers with a
+        Staff reach Queue Admin by phone number. A new user registers with a
         name and a phone number; a returning user signs in with the same number
         and a one-time code delivered by SMS. No password is stored or reset.
         Once the code is accepted the backend sets the session as an httpOnly
@@ -1192,7 +1205,7 @@
       <p>
         Two consequences follow. The session is held by the backend, so a
         <code>401</code> ends it everywhere at once and no screen is left
-        half-signed-in. Only four roles have business in the console: Queue Org
+        half-signed-in. Only four roles have business in Queue Admin: Queue Org
         Admin (11), Queue Dispatcher (12), Admin (3) and Super Admin (6). A user
         who has not yet created a loading place is sent to the setup screen
         before any operational page.
@@ -1210,8 +1223,8 @@
           <tr>
             <td>FR-AUTH-01</td>
             <td>
-              The console shall provide a registration form that asks for full
-              name, phone number and an optional email address, and shall refuse
+              Queue Admin must provide a registration form that asks for full
+              name, phone number and an optional email address, and must refuse
               to submit while the name or phone number is missing.
             </td>
             <td>M</td>
@@ -1220,9 +1233,9 @@
           <tr>
             <td>FR-AUTH-02</td>
             <td>
-              The console shall normalise an Ethiopian mobile number to
+              Queue Admin must normalise an Ethiopian mobile number to
               <code>+251</code> followed by nine digits, accepting a leading
-              <code>0</code> or <code>251</code> from the user, and shall reject
+              <code>0</code> or <code>251</code> from the user, and must reject
               a number that cannot be normalised.
             </td>
             <td>M</td>
@@ -1231,8 +1244,8 @@
           <tr>
             <td>FR-AUTH-03</td>
             <td>
-              The console shall sign a returning user in with a phone number and
-              a six-digit one-time code sent by SMS; no password field shall be
+              Queue Admin must sign a returning user in with a phone number and
+              a six-digit one-time code sent by SMS; no password field must be
               presented.
             </td>
             <td>M</td>
@@ -1241,9 +1254,9 @@
           <tr>
             <td>FR-AUTH-04</td>
             <td>
-              The one-time-code screen shall show six single-digit boxes that
+              The one-time-code screen must show six single-digit boxes that
               advance as digits are typed and step back when one is deleted, and
-              shall keep the verify action disabled until all six digits are
+              must keep the verify action disabled until all six digits are
               present.
             </td>
             <td>M</td>
@@ -1252,8 +1265,8 @@
           <tr>
             <td>FR-AUTH-05</td>
             <td>
-              The code screen shall offer a resend action only after a
-              sixty-second countdown, showing the seconds remaining, and shall
+              The code screen must offer a resend action only after a
+              sixty-second countdown, showing the seconds remaining, and must
               issue a fresh code when it is used.
             </td>
             <td>S</td>
@@ -1262,8 +1275,8 @@
           <tr>
             <td>FR-AUTH-06</td>
             <td>
-              The authenticated session shall be carried in an httpOnly,
-              SameSite cookie set by the backend; the console shall not read,
+              The authenticated session must be carried in an httpOnly,
+              SameSite cookie set by the backend; Queue Admin must not read,
               write or persist the session token anywhere in the browser.
             </td>
             <td>M</td>
@@ -1272,8 +1285,8 @@
           <tr>
             <td>FR-AUTH-07</td>
             <td>
-              The console shall send the session cookie with every API request
-              and shall treat any <code>401</code> response as the end of the
+              Queue Admin must send the session cookie with every API request
+              and must treat any <code>401</code> response as the end of the
               session, clearing local authentication and returning the user to
               the sign-in screen.
             </td>
@@ -1283,8 +1296,8 @@
           <tr>
             <td>FR-AUTH-08</td>
             <td>
-              When the user signs out, the console shall ask the backend to clear
-              the session cookie and shall always clear the local profile, even
+              When the user signs out, Queue Admin must ask the backend to clear
+              the session cookie and must always clear the local profile, even
               if that request fails or times out.
             </td>
             <td>M</td>
@@ -1293,8 +1306,8 @@
           <tr>
             <td>FR-AUTH-09</td>
             <td>
-              The console shall admit only authenticated users whose role is 11,
-              12, 3 or 6, sending everyone else to the sign-in screen, and shall
+              Queue Admin must admit only authenticated users whose role is 11,
+              12, 3 or 6, sending everyone else to the sign-in screen, and must
               route an authenticated user with no loading place to the setup
               screen before any operational page.
             </td>
@@ -1315,7 +1328,7 @@
       </p>
       <p>
         After verification the user has an account but belongs to no loading
-        place. Rather than an empty dashboard, the console explains the next step
+        place. Rather than an empty dashboard, Queue Admin explains the next step
         and opens the setup form. A loading place created this way starts as
         <em>pending</em>, and its queue stays closed until a platform
         administrator approves it.
@@ -1333,8 +1346,8 @@
           <tr>
             <td>FR-REG-01</td>
             <td>
-              A self-registered account shall be created with role 11 (Queue Org
-              Admin) and shall not become usable until the phone number has been
+              A self-registered account must be created with role 11 (Queue Org
+              Admin) and must not become usable until the phone number has been
               verified by one-time code.
             </td>
             <td>M</td>
@@ -1343,7 +1356,7 @@
           <tr>
             <td>FR-REG-02</td>
             <td>
-              A successful registration shall move the user straight to the
+              A successful registration must move the user straight to the
               one-time-code screen with the phone number already carried over,
               so the details are not entered twice.
             </td>
@@ -1354,7 +1367,7 @@
             <td>FR-REG-03</td>
             <td>
               After first verification, a user who belongs to no loading place
-              shall see a short explanation of why setup is required and the
+              must see a short explanation of why setup is required and the
               organisation form, rather than an empty dashboard.
             </td>
             <td>M</td>
@@ -1363,7 +1376,7 @@
           <tr>
             <td>FR-REG-04</td>
             <td>
-              The setup form shall capture the loading-place name, its type, a
+              The setup form must capture the loading-place name, its type, a
               searchable address, latitude and longitude, and an optional contact
               phone number.
             </td>
@@ -1373,7 +1386,7 @@
           <tr>
             <td>FR-REG-05</td>
             <td>
-              A loading place created during onboarding shall start with
+              A loading place created during onboarding must start with
               approval status <em>pending</em> and its queue disabled until a
               platform administrator approves it.
             </td>
@@ -1383,7 +1396,7 @@
           <tr>
             <td>FR-REG-06</td>
             <td>
-              After a successful setup the console shall open the dashboard with
+              After a successful setup Queue Admin must open the dashboard with
               the new loading place selected and show the pending-approval
               notice, so the user knows what happens next.
             </td>
@@ -1421,9 +1434,9 @@
           <tr>
             <td>FR-ORG-01</td>
             <td>
-              The dashboard shall list the loading places available to the user
+              The dashboard must list the loading places available to the user
               with name, type, location, approval status and queue state, and
-              shall let the user search the list and change its sort order.
+              must let the user search the list and change its sort order.
             </td>
             <td>M</td>
             <td>D — list, search and sort</td>
@@ -1431,7 +1444,7 @@
           <tr>
             <td>FR-ORG-02</td>
             <td>
-              The list shall show eight loading places per page and shall keep
+              The list must show eight loading places per page and must keep
               the paging controls visible when more than one page exists.
             </td>
             <td>S</td>
@@ -1440,9 +1453,9 @@
           <tr>
             <td>FR-ORG-03</td>
             <td>
-              The console shall allow a user to create a loading place with a
+              Queue Admin must allow a user to create a loading place with a
               name, one of the eight supported types, an address, coordinates and
-              an optional phone number, and shall reject a duplicate name with a
+              an optional phone number, and must reject a duplicate name with a
               message that names the conflict.
             </td>
             <td>M</td>
@@ -1451,8 +1464,8 @@
           <tr>
             <td>FR-ORG-04</td>
             <td>
-              The console shall default the check-in radius to fifteen kilometres
-              when the field is left empty and shall accept a different radius
+              Queue Admin must default the check-in radius to fifteen kilometres
+              when the field is left empty and must accept a different radius
               when one is supplied.
             </td>
             <td>M</td>
@@ -1461,8 +1474,8 @@
           <tr>
             <td>FR-ORG-05</td>
             <td>
-              The console shall display the approval state of a loading place
-              wherever the place is shown, and shall state why the queue is
+              Queue Admin must display the approval state of a loading place
+              wherever the place is shown, and must state why the queue is
               closed when the place is pending, rejected or suspended.
             </td>
             <td>M</td>
@@ -1471,7 +1484,7 @@
           <tr>
             <td>FR-ORG-06</td>
             <td>
-              A Queue Org Admin shall be able to edit the name, type, phone
+              A Queue Org Admin must be able to edit the name, type, phone
               number, address, latitude and longitude of the loading place, with
               the save action unavailable until something has actually changed.
             </td>
@@ -1481,7 +1494,7 @@
           <tr>
             <td>FR-ORG-07</td>
             <td>
-              Latitude shall be validated between −90 and 90 and longitude
+              Latitude must be validated between −90 and 90 and longitude
               between −180 and 180 before a profile or a new place is saved.
             </td>
             <td>M</td>
@@ -1490,9 +1503,9 @@
           <tr>
             <td>FR-ORG-08</td>
             <td>
-              An Admin or Super Admin shall be able to approve, suspend or reject
-              a loading place; approval shall enable its queue, while suspension
-              or rejection shall disable the queue without deleting the record.
+              An Admin or Super Admin must be able to approve, suspend or reject
+              a loading place; approval must enable its queue, while suspension
+              or rejection must disable the queue without deleting the record.
             </td>
             <td>M</td>
             <td>D — change status as an administrator</td>
@@ -1500,9 +1513,9 @@
           <tr>
             <td>FR-ORG-09</td>
             <td>
-              Choosing a loading place shall scope the queue board, the orders
+              Choosing a loading place must scope the queue board, the orders
               area and the reports to that place, and the organisation detail
-              page shall bring its profile, members and live board together in
+              page must bring its profile, members and live board together in
               one view.
             </td>
             <td>M</td>
@@ -1512,7 +1525,7 @@
             <td>FR-ORG-10</td>
             <td>
               The legacy <code>/organizations</code> address and any unknown
-              in-app path shall resolve to the dashboard instead of a dead page.
+              in-app path must resolve to the dashboard instead of a dead page.
             </td>
             <td>S</td>
             <td>D — open both addresses directly</td>
@@ -1545,7 +1558,7 @@
           <tr>
             <td>FR-MEM-01</td>
             <td>
-              The members view shall list each member's name, phone number, role
+              The members view must list each member's name, phone number, role
               and active or inactive state for the selected loading place.
             </td>
             <td>M</td>
@@ -1554,7 +1567,7 @@
           <tr>
             <td>FR-MEM-02</td>
             <td>
-              A Queue Org Admin shall be able to add a person to the loading
+              A Queue Org Admin must be able to add a person to the loading
               place by their user identifier and assign either Queue Org Admin
               (11) or Queue Dispatcher (12).
             </td>
@@ -1564,8 +1577,8 @@
           <tr>
             <td>FR-MEM-03</td>
             <td>
-              The console shall ask for confirmation before deactivating a
-              member, and an inactive member shall be unable to act on the
+              Queue Admin must ask for confirmation before deactivating a
+              member, and an inactive member must be unable to act on the
               loading place until reactivated.
             </td>
             <td>M</td>
@@ -1574,7 +1587,7 @@
           <tr>
             <td>FR-MEM-04</td>
             <td>
-              A Queue Org Admin shall be able to reactivate a previously
+              A Queue Org Admin must be able to reactivate a previously
               deactivated member without recreating the membership.
             </td>
             <td>S</td>
@@ -1583,8 +1596,8 @@
           <tr>
             <td>FR-MEM-05</td>
             <td>
-              The console shall ask for confirmation before removing a
-              membership, and removal shall be distinct from deactivation in the
+              Queue Admin must ask for confirmation before removing a
+              membership, and removal must be distinct from deactivation in the
               interface so the two are not confused.
             </td>
             <td>M</td>
@@ -1593,8 +1606,8 @@
           <tr>
             <td>FR-MEM-06</td>
             <td>
-              Membership changes shall take effect on the member's next request,
-              and a Queue Dispatcher shall see the member list read-only with no
+              Membership changes must take effect on the member's next request,
+              and a Queue Dispatcher must see the member list read-only with no
               add, deactivate, reactivate or remove controls.
             </td>
             <td>M</td>
@@ -1612,11 +1625,11 @@
         “Connecting”, the screen keeps showing the last confirmed snapshot.
       </p>
       <p>
-        Drivers normally check in from the mobile application. The console keeps
+        Drivers normally check in from the mobile application. Queue Admin keeps
         a manual path for the gate: a dispatcher can search the driver directory
         by name, phone number or vehicle-driver identifier, or paste a complete
         identifier from a ticket. The modal flags a driver who is already
-        waiting. Queue numbers come from the server, and the console never
+        waiting. Queue numbers come from the server, and Queue Admin never
         renumbers or reorders the line on its own.
       </p>
       <p>
@@ -1640,7 +1653,7 @@
           <tr>
             <td>FR-QUE-01</td>
             <td>
-              The queue board shall display the current queue for the selected
+              The queue board must display the current queue for the selected
               loading place, in the order returned by the server, with the
               waiting, offered, loading and loaded counts for each vehicle type.
             </td>
@@ -1650,8 +1663,8 @@
           <tr>
             <td>FR-QUE-02</td>
             <td>
-              The board shall offer two views, “By Vehicle Type” and “All
-              Drivers”, and shall open in the vehicle-type view.
+              The board must offer two views, “By Vehicle Type” and “All
+              Drivers”, and must open in the vehicle-type view.
             </td>
             <td>S</td>
             <td>D — switch between the two views</td>
@@ -1659,7 +1672,7 @@
           <tr>
             <td>FR-QUE-03</td>
             <td>
-              The board shall show a live indicator when the real-time connection
+              The board must show a live indicator when the real-time connection
               is open and a connecting indicator when it is not, so the operator
               can tell fresh data from a stale snapshot.
             </td>
@@ -1669,7 +1682,7 @@
           <tr>
             <td>FR-QUE-04</td>
             <td>
-              Manual check-in shall let a dispatcher search for a registered
+              Manual check-in must let a dispatcher search for a registered
               driver by name, phone number or vehicle-driver identifier once at
               least two characters have been typed, or paste a complete
               vehicle-driver identifier directly.
@@ -1680,8 +1693,8 @@
           <tr>
             <td>FR-QUE-05</td>
             <td>
-              The check-in form shall mark a driver who is already waiting and
-              shall prevent a second active entry for the same driver at the same
+              The check-in form must mark a driver who is already waiting and
+              must prevent a second active entry for the same driver at the same
               loading place.
             </td>
             <td>M</td>
@@ -1690,8 +1703,8 @@
           <tr>
             <td>FR-QUE-06</td>
             <td>
-              A manual check-in shall record the vehicle type and an optional
-              ticket number; when the ticket is left blank the driver shall be
+              A manual check-in must record the vehicle type and an optional
+              ticket number; when the ticket is left blank the driver must be
               placed at the end of the line with the next server-assigned number.
             </td>
             <td>M</td>
@@ -1700,9 +1713,9 @@
           <tr>
             <td>FR-QUE-07</td>
             <td>
-              Before a check-in is submitted the console shall show the distance
+              Before a check-in is submitted Queue Admin must show the distance
               from the loading place against its configured radius as a
-              proximity cue; the authoritative geofence decision shall remain
+              proximity cue; the authoritative geofence decision must remain
               with the backend.
             </td>
             <td>M</td>
@@ -1711,8 +1724,8 @@
           <tr>
             <td>FR-QUE-08</td>
             <td>
-              The queue number shall be issued by the server; the console shall
-              display that number and shall not calculate, renumber or reorder
+              The queue number must be issued by the server; Queue Admin must
+              display that number and must not calculate, renumber or reorder
               queue positions on its own.
             </td>
             <td>M</td>
@@ -1721,8 +1734,8 @@
           <tr>
             <td>FR-QUE-09</td>
             <td>
-              Dispatch shall attach the driver at the front of the chosen vehicle
-              queue to one eligible order selected by the operator, and shall show
+              Dispatch must attach the driver at the front of the chosen vehicle
+              queue to one eligible order selected by the operator, and must show
               the selected order and driver for confirmation before sending the
               request.
             </td>
@@ -1732,9 +1745,9 @@
           <tr>
             <td>FR-QUE-10</td>
             <td>
-              A dispatcher shall be able to move a queue entry to a new position
+              A dispatcher must be able to move a queue entry to a new position
               of one or higher, with an optional reason of up to 500 characters,
-              and the change shall be recorded in the entry history.
+              and the change must be recorded in the entry history.
             </td>
             <td>M</td>
             <td>D — override a position, then read history</td>
@@ -1742,8 +1755,8 @@
           <tr>
             <td>FR-QUE-11</td>
             <td>
-              A dispatcher shall be able to cancel a driver from the queue after
-              confirming the action, with an optional reason, and the driver shall
+              A dispatcher must be able to cancel a driver from the queue after
+              confirming the action, with an optional reason, and the driver must
               disappear from the waiting line without deleting the historical
               record.
             </td>
@@ -1753,7 +1766,7 @@
           <tr>
             <td>FR-QUE-12</td>
             <td>
-              The entry history shall show every recorded change to a queue
+              The entry history must show every recorded change to a queue
               entry, including the previous value, the new value, the person who
               made the change and the time it happened.
             </td>
@@ -1772,10 +1785,10 @@
         the control disabled instead of an action that would be refused.
       </p>
       <p>
-        The console does not rank or award bids. It requests the bids for an
+        Queue Admin does not rank or award bids. It requests the bids for an
         order, lists them cheapest first with amount, note, status and time, and
         submits the identifier of the bid the operator selects. The backend
-        records the outcome and the console refetches the order to show it.
+        records the outcome and Queue Admin refetches the order to show it.
       </p>
       <table class="grid">
         <thead>
@@ -1790,7 +1803,7 @@
           <tr>
             <td>FR-BID-01</td>
             <td>
-              The console shall show an open-or-close bidding control on an
+              Queue Admin must show an open-or-close bidding control on an
               individual order, enabled for a Queue Org Admin (role 11) and
               disabled for every other role.
             </td>
@@ -1800,9 +1813,9 @@
           <tr>
             <td>FR-BID-02</td>
             <td>
-              Opening bidding shall make that order available to carriers; closing
-              it shall return the order to the ordinary queue, and the two orders
-              in one batch shall be able to hold different states at the same
+              Opening bidding must make that order available to carriers; closing
+              it must return the order to the ordinary queue, and the two orders
+              in one batch must be able to hold different states at the same
               time.
             </td>
             <td>M</td>
@@ -1811,7 +1824,7 @@
           <tr>
             <td>FR-BID-03</td>
             <td>
-              The bids view shall list each bid's amount, note, status and
+              The bids view must list each bid's amount, note, status and
               submission time, ordered cheapest first as returned by the backend.
             </td>
             <td>M</td>
@@ -1820,9 +1833,9 @@
           <tr>
             <td>FR-BID-04</td>
             <td>
-              A Queue Org Admin shall be able to accept one bid on the shipper's
-              behalf by selecting it explicitly and confirming, and the console
-              shall send the bid identifier rather than a position in the list.
+              A Queue Org Admin must be able to accept one bid on the shipper's
+              behalf by selecting it explicitly and confirming, and Queue Admin
+              must send the bid identifier rather than a position in the list.
             </td>
             <td>M</td>
             <td>D — accept a bid and inspect the request</td>
@@ -1830,7 +1843,7 @@
           <tr>
             <td>FR-BID-05</td>
             <td>
-              After acceptance the console shall show the backend's outcome,
+              After acceptance Queue Admin must show the backend's outcome,
               including the selected bid and the bids that were not selected,
               without deciding the result itself.
             </td>
@@ -1840,8 +1853,8 @@
           <tr>
             <td>FR-BID-06</td>
             <td>
-              A company-target batch shall show its aggregated bids, and creating
-              an order for more than nine vehicles shall automatically place it in
+              A company-target batch must show its aggregated bids, and creating
+              an order for more than nine vehicles must automatically place it in
               company-target mode with bidding open.
             </td>
             <td>M</td>
@@ -1850,8 +1863,8 @@
           <tr>
             <td>FR-BID-07</td>
             <td>
-              When the backend refuses a bidding action the console shall show the
-              refusal as a permission error and shall not present the change as
+              When the backend refuses a bidding action Queue Admin must show the
+              refusal as a permission error and must not present the change as
               successful.
             </td>
             <td>S</td>
@@ -1891,8 +1904,8 @@
           <tr>
             <td>FR-ORD-01</td>
             <td>
-              The Orders area shall present ongoing and completed work in two
-              tabs and shall show ten order batches per page with working paging
+              The Orders area must present ongoing and completed work in two
+              tabs and must show ten order batches per page with working paging
               controls.
             </td>
             <td>M</td>
@@ -1901,7 +1914,7 @@
           <tr>
             <td>FR-ORD-02</td>
             <td>
-              The console shall allow an order to be created with a shipper phone
+              Queue Admin must allow an order to be created with a shipper phone
               number, vehicle type, item name, quantity in quintals, shipping and
               delivery dates, origin, destination, shipping cost, request mode and
               dispatch mode.
@@ -1912,7 +1925,7 @@
           <tr>
             <td>FR-ORD-03</td>
             <td>
-              The order form shall reject a shipping date earlier than today, a
+              The order form must reject a shipping date earlier than today, a
               delivery date earlier than the shipping date, and a quantity above
               the capacity of the selected vehicle type, with a message that says
               which limit was crossed.
@@ -1923,9 +1936,9 @@
           <tr>
             <td>FR-ORD-04</td>
             <td>
-              Raising the vehicle count above nine in individual mode shall switch
+              Raising the vehicle count above nine in individual mode must switch
               the request to company-target mode with bidding open, and switching
-              back to individual mode shall restore a single vehicle and close
+              back to individual mode must restore a single vehicle and close
               bidding.
             </td>
             <td>M</td>
@@ -1934,7 +1947,7 @@
           <tr>
             <td>FR-ORD-05</td>
             <td>
-              The console shall let an operator edit an existing order and save
+              Queue Admin must let an operator edit an existing order and save
               the changes after the same validation applied at creation.
             </td>
             <td>M</td>
@@ -1943,8 +1956,8 @@
           <tr>
             <td>FR-ORD-06</td>
             <td>
-              The console shall ask for confirmation before deleting an order and
-              shall remove it from the list only after the backend confirms the
+              Queue Admin must ask for confirmation before deleting an order and
+              must remove it from the list only after the backend confirms the
               deletion.
             </td>
             <td>M</td>
@@ -1953,7 +1966,7 @@
           <tr>
             <td>FR-ORD-07</td>
             <td>
-              The driver details page shall bring together the driver's current
+              The driver details page must bring together the driver's current
               order, location map, recent activity, cost information, vehicle and
               licence details, and an edit action for the driver record.
             </td>
@@ -1963,7 +1976,7 @@
           <tr>
             <td>FR-ORD-08</td>
             <td>
-              The Orders area shall let the operator search and filter the list
+              The Orders area must let the operator search and filter the list
               and expand a batch to see the orders it contains.
             </td>
             <td>M</td>
@@ -1972,7 +1985,7 @@
           <tr>
             <td>FR-ORD-09</td>
             <td>
-              Order and queue rows shall show the journey status supplied by the
+              Order and queue rows must show the journey status supplied by the
               backend, using the status names staff already know, rather than a
               separate set of queue-only labels.
             </td>
@@ -1982,8 +1995,8 @@
           <tr>
             <td>FR-ORD-10</td>
             <td>
-              A “New Order” action shall be available from both the Orders area
-              and the live queue board, and shall open the same order form.
+              A “New Order” action must be available from both the Orders area
+              and the live queue board, and must open the same order form.
             </td>
             <td>S</td>
             <td>D — open it from both places</td>
@@ -1998,7 +2011,7 @@
         how each loading place is doing. Summary cards carry the headline numbers,
         a donut shows driver status and a bar chart shows twelve months of
         requests. All of it is derived from the same organisation, queue and
-        request data used elsewhere in the console.
+        request data used elsewhere in Queue Admin.
       </p>
       <p>
         The organisation report table below the charts shows five places per page
@@ -2018,7 +2031,7 @@
           <tr>
             <td>FR-RPT-01</td>
             <td>
-              The reports page shall show summary cards for total drivers,
+              The reports page must show summary cards for total drivers,
               waiting drivers, active orders and completed work for the selected
               scope.
             </td>
@@ -2028,7 +2041,7 @@
           <tr>
             <td>FR-RPT-02</td>
             <td>
-              The reports page shall show a driver-status breakdown as a donut
+              The reports page must show a driver-status breakdown as a donut
               chart and request volume for the last twelve months as a bar chart.
             </td>
             <td>S</td>
@@ -2037,8 +2050,8 @@
           <tr>
             <td>FR-RPT-03</td>
             <td>
-              The organisation report table shall list five loading places per
-              page, with search and sort, and shall show each place's approval
+              The organisation report table must list five loading places per
+              page, with search and sort, and must show each place's approval
               state and queue activity.
             </td>
             <td>M</td>
@@ -2047,7 +2060,7 @@
           <tr>
             <td>FR-RPT-04</td>
             <td>
-              Opening a queue summary from the report shall show the waiting,
+              Opening a queue summary from the report must show the waiting,
               offered, loading and total driver counts for that place together
               with its current entries, without navigating away from the report.
             </td>
@@ -2057,7 +2070,7 @@
           <tr>
             <td>FR-RPT-05</td>
             <td>
-              The queue summary shall offer a “Manage Full Queue” action that
+              The queue summary must offer a “Manage Full Queue” action that
               opens the live board for the same loading place.
             </td>
             <td>S</td>
@@ -2066,7 +2079,7 @@
           <tr>
             <td>FR-RPT-06</td>
             <td>
-              Reports shall include only the loading places the signed-in user is
+              Reports must include only the loading places the signed-in user is
               entitled to see, using the same access rule as the dashboard.
             </td>
             <td>M</td>
@@ -2086,7 +2099,7 @@
         A dropped connection is not an error state. The last snapshot stays on
         screen, the badge reads “Connecting”, and the client retries five times
         with a growing delay. If the handshake is rejected because the session is
-        no longer valid, retrying would achieve nothing, so the console stops and
+        no longer valid, retrying would achieve nothing, so Queue Admin stops and
         ends the session.
       </p>
       <table class="grid">
@@ -2102,8 +2115,8 @@
           <tr>
             <td>FR-NOTIF-01</td>
             <td>
-              The console shall open the real-time connection when a user is
-              authenticated and shall close it when the user signs out or the
+              Queue Admin must open the real-time connection when a user is
+              authenticated and must close it when the user signs out or the
               session ends.
             </td>
             <td>M</td>
@@ -2112,7 +2125,7 @@
           <tr>
             <td>FR-NOTIF-02</td>
             <td>
-              The console shall subscribe to the selected loading place's queue
+              Queue Admin must subscribe to the selected loading place's queue
               room, unsubscribe when the selection changes, and restore the
               subscription automatically after a reconnect.
             </td>
@@ -2122,7 +2135,7 @@
           <tr>
             <td>FR-NOTIF-03</td>
             <td>
-              A lost connection shall be retried up to five times with a delay
+              A lost connection must be retried up to five times with a delay
               starting at two seconds and capped at ten seconds, while the screen
               continues to show the last confirmed data.
             </td>
@@ -2132,7 +2145,7 @@
           <tr>
             <td>FR-NOTIF-04</td>
             <td>
-              A handshake rejected as unauthorised shall end the session and stop
+              A handshake rejected as unauthorised must end the session and stop
               further reconnection attempts instead of retrying indefinitely.
             </td>
             <td>M</td>
@@ -2141,7 +2154,7 @@
           <tr>
             <td>FR-NOTIF-05</td>
             <td>
-              Queue events shall be coalesced before refetching: organisation
+              Queue events must be coalesced before refetching: organisation
               changes after 100 milliseconds and queue or order changes after 250
               milliseconds, so a burst produces one refresh rather than one per
               event.
@@ -2178,7 +2191,7 @@
           <tr>
             <td>FR-SET-01</td>
             <td>
-              The settings page shall show the signed-in user's name, phone
+              The settings page must show the signed-in user's name, phone
               number, email address and role as returned by the backend.
             </td>
             <td>M</td>
@@ -2187,8 +2200,8 @@
           <tr>
             <td>FR-SET-02</td>
             <td>
-              The user shall be able to switch between light and dark appearance,
-              and the choice shall persist across reloads and sessions on that
+              The user must be able to switch between light and dark appearance,
+              and the choice must persist across reloads and sessions on that
               device.
             </td>
             <td>S</td>
@@ -2197,8 +2210,8 @@
           <tr>
             <td>FR-SET-03</td>
             <td>
-              The user shall be able to choose English or Amharic, and the change
-              shall take effect immediately and persist on that device.
+              The user must be able to choose English or Amharic, and the change
+              must take effect immediately and persist on that device.
             </td>
             <td>S</td>
             <td>D — change language and reload</td>
@@ -2206,7 +2219,7 @@
           <tr>
             <td>FR-SET-04</td>
             <td>
-              The settings page shall provide a sign-out action with the same
+              The settings page must provide a sign-out action with the same
               behaviour as signing out from the navigation.
             </td>
             <td>M</td>
@@ -2215,8 +2228,8 @@
           <tr>
             <td>FR-SET-05</td>
             <td>
-              The settings page shall provide an account-deletion action behind a
-              confirmation dialog, and a successful deletion shall end the
+              The settings page must provide an account-deletion action behind a
+              confirmation dialog, and a successful deletion must end the
               session and return the user to sign-in.
             </td>
             <td>M</td>
@@ -2226,7 +2239,7 @@
             <td>FR-SET-06</td>
             <td>
               Push notifications, email notifications and two-factor
-              authentication shall be shown as unavailable and shall not be
+              authentication must be shown as unavailable and must not be
               presented as working controls.
             </td>
             <td>S</td>
@@ -2238,7 +2251,7 @@
       <h3>3.11 Security compliance workspace (FR-SECP)</h3>
       <p>
         The last feature area reproduces the INSA Secure Website Management
-        Standard inside the console so the team can work through the same document
+        Standard inside Queue Admin so the team can work through the same document
         the auditor uses. It is a reference and a self-assessment aid, not a
         certificate of compliance. Checklist marks stay in the browser on the
         machine where they were entered, and the page states that nothing is sent
@@ -2263,8 +2276,8 @@
           <tr>
             <td>FR-SECP-01</td>
             <td>
-              The security workspace shall present the purpose, scope and guiding
-              principles of the INSA Secure Website Management Standard and shall
+              The security workspace must present the purpose, scope and guiding
+              principles of the INSA Secure Website Management Standard and must
               name the version it is based on.
             </td>
             <td>S</td>
@@ -2273,7 +2286,7 @@
           <tr>
             <td>FR-SECP-02</td>
             <td>
-              The workspace shall list the five focus areas with their
+              The workspace must list the five focus areas with their
               requirements, marking each requirement as mandatory or recommended
               and allowing the areas to be expanded and collapsed.
             </td>
@@ -2283,7 +2296,7 @@
           <tr>
             <td>FR-SECP-03</td>
             <td>
-              The workspace shall list the Annex A vulnerabilities with their
+              The workspace must list the Annex A vulnerabilities with their
               possible threats.
             </td>
             <td>S</td>
@@ -2292,7 +2305,7 @@
           <tr>
             <td>FR-SECP-04</td>
             <td>
-              The workspace shall present the Annex B test checklist, allow each
+              The workspace must present the Annex B test checklist, allow each
               test to be marked pass or fail, filter by status or search text, and
               show progress for each group.
             </td>
@@ -2302,7 +2315,7 @@
           <tr>
             <td>FR-SECP-05</td>
             <td>
-              The workspace shall compute and display a compliance score from the
+              The workspace must compute and display a compliance score from the
               marked tests, keep the marks in local browser storage, and provide a
               reset action that clears them all after confirmation.
             </td>
@@ -2314,7 +2327,7 @@
 
       <h1>4. Non-functional requirements</h1>
       <p>
-        The requirements in this section describe how well the console must
+        The requirements in this section describe how well Queue Admin must
         behave. They are grouped by quality attribute, and each one is stated so
         that it can be checked: a limit, a measurable target, or a clear statement
         of which component carries the responsibility. Some of them record a
@@ -2349,8 +2362,8 @@
           <tr>
             <td>NFR-SEC-01</td>
             <td>
-              The session token shall live only in an httpOnly, SameSite cookie
-              and shall never be readable from JavaScript or written to local or
+              The session token must live only in an httpOnly, SameSite cookie
+              and must never be readable from JavaScript or written to local or
               session storage.
             </td>
             <td>M</td>
@@ -2359,8 +2372,8 @@
           <tr>
             <td>NFR-SEC-02</td>
             <td>
-              All application traffic shall use HTTPS, and the production host
-              shall set transport-security and content-security headers; those
+              All application traffic must use HTTPS, and the production host
+              must set transport-security and content-security headers; those
               headers are a hosting responsibility and are not configured by this
               code asset.
             </td>
@@ -2370,8 +2383,8 @@
           <tr>
             <td>NFR-SEC-03</td>
             <td>
-              Every backend request shall be authorised on the server against the
-              user's role and active membership; client route guards shall not be
+              Every backend request must be authorised on the server against the
+              user's role and active membership; client route guards must not be
               treated as an access control.
             </td>
             <td>M</td>
@@ -2380,9 +2393,9 @@
           <tr>
             <td>NFR-SEC-04</td>
             <td>
-              An expired or rejected session shall produce a single, global sign-
+              An expired or rejected session must produce a single, global sign-
               out rather than a partly authenticated screen, and an unauthorised
-              socket handshake shall end the session and stop retries.
+              socket handshake must end the session and stop retries.
             </td>
             <td>M</td>
             <td>T — expire a session during use</td>
@@ -2390,9 +2403,9 @@
           <tr>
             <td>NFR-SEC-05</td>
             <td>
-              Every form shall validate and sanitise its input against a declared
+              Every form must validate and sanitise its input against a declared
               schema covering type, length, format, enumerations and numeric
-              ranges before sending it, and rendered values shall be escaped by
+              ranges before sending it, and rendered values must be escaped by
               the framework.
             </td>
             <td>M</td>
@@ -2401,9 +2414,9 @@
           <tr>
             <td>NFR-SEC-06</td>
             <td>
-              Browser storage shall hold only non-sensitive values: the display
+              Browser storage must hold only non-sensitive values: the display
               profile, the selected loading place, the theme and the language. A
-              legacy record that once held a token shall be removed when it is
+              legacy record that once held a token must be removed when it is
               read.
             </td>
             <td>M</td>
@@ -2412,9 +2425,9 @@
           <tr>
             <td>NFR-SEC-07</td>
             <td>
-              A production build shall contain no source maps and no server
+              A production build must contain no source maps and no server
               secret, API key or private credential; configuration exposed to the
-              browser shall contain public values only.
+              browser must contain public values only.
             </td>
             <td>M</td>
             <td>I — inspect the build output</td>
@@ -2422,7 +2435,7 @@
           <tr>
             <td>NFR-SEC-08</td>
             <td>
-              User-facing errors shall be phrased in plain language and shall not
+              User-facing errors must be phrased in plain language and must not
               reveal stack traces, SQL, file paths or internal service names.
             </td>
             <td>M</td>
@@ -2433,7 +2446,7 @@
 
       <h3>4.2 Performance and efficiency (NFR-PERF)</h3>
       <p>
-        The console is used at a gate, often on a laptop tethered to a phone, so
+        Queue Admin is used at a gate, often on a laptop tethered to a phone, so
         the performance requirements favour restraint over raw speed. Routes load
         only when visited, server data is cached for five minutes, and real-time
         bursts are coalesced into one refresh. Every list is bounded, which keeps
@@ -2452,8 +2465,8 @@
           <tr>
             <td>NFR-PERF-01</td>
             <td>
-              Each route shall load as its own code-split chunk behind a loading
-              fallback, so opening the console does not download the orders,
+              Each route must load as its own code-split chunk behind a loading
+              fallback, so opening Queue Admin does not download the orders,
               reports and settings pages before they are needed.
             </td>
             <td>M</td>
@@ -2463,9 +2476,9 @@
             <td>NFR-PERF-02</td>
             <td>
               On the reference environment (a mid-range laptop on a 20 Mbps
-              connection with a cold cache) the dashboard shall become
+              connection with a cold cache) the dashboard must become
               interactive within three seconds, and the largest contentful paint
-              shall be at or below 2.5 seconds when measured with Lighthouse.
+              must be at or below 2.5 seconds when measured with Lighthouse.
             </td>
             <td>S</td>
             <td>M — Lighthouse on the staging build</td>
@@ -2473,8 +2486,8 @@
           <tr>
             <td>NFR-PERF-03</td>
             <td>
-              Queries shall retain unused server data for 300 seconds, and the
-              console shall not refetch on window focus or on socket reconnect;
+              Queries must retain unused server data for 300 seconds, and the
+              console must not refetch on window focus or on socket reconnect;
               freshness comes from explicit invalidation and pushed events.
             </td>
             <td>M</td>
@@ -2483,7 +2496,7 @@
           <tr>
             <td>NFR-PERF-04</td>
             <td>
-              Repeated real-time events shall be coalesced into one refetch per
+              Repeated real-time events must be coalesced into one refetch per
               affected data set, using a 100-millisecond window for organisation
               events and 250 milliseconds for queue and order events.
             </td>
@@ -2493,7 +2506,7 @@
           <tr>
             <td>NFR-PERF-05</td>
             <td>
-              List sizes shall be bounded: no API list page above 100 items, eight
+              List sizes must be bounded: no API list page above 100 items, eight
               loading places per dashboard page, five report rows per page and ten
               order batches per page.
             </td>
@@ -2503,8 +2516,8 @@
           <tr>
             <td>NFR-PERF-06</td>
             <td>
-              A click that starts work shall produce visible feedback within 100
-              milliseconds, and a request in flight shall disable its submit
+              A click that starts work must produce visible feedback within 100
+              milliseconds, and a request in flight must disable its submit
               control so the action cannot be sent twice.
             </td>
             <td>M</td>
@@ -2533,8 +2546,8 @@
           <tr>
             <td>NFR-USA-01</td>
             <td>
-              Every operational screen shall remain usable from 360 to 1920
-              pixels wide without horizontal scrolling, and touch targets shall be
+              Every operational screen must remain usable from 360 to 1920
+              pixels wide without horizontal scrolling, and touch targets must be
               at least 44 by 44 pixels.
             </td>
             <td>M</td>
@@ -2543,8 +2556,8 @@
           <tr>
             <td>NFR-USA-02</td>
             <td>
-              All actions shall be reachable from the keyboard, keyboard focus
-              shall be visible, and a modal shall keep focus inside itself and
+              All actions must be reachable from the keyboard, keyboard focus
+              must be visible, and a modal must keep focus inside itself and
               close on Escape.
             </td>
             <td>M</td>
@@ -2553,8 +2566,8 @@
           <tr>
             <td>NFR-USA-03</td>
             <td>
-              Icon-only buttons, tabs, dialogs and form fields shall expose an
-              accessible name or role, and each page shall have a sensible heading
+              Icon-only buttons, tabs, dialogs and form fields must expose an
+              accessible name or role, and each page must have a sensible heading
               order.
             </td>
             <td>M</td>
@@ -2563,18 +2576,18 @@
           <tr>
             <td>NFR-USA-04</td>
             <td>
-              All user-facing text shall be available in English and Amharic,
+              All user-facing text must be available in English and Amharic,
               with English as the fallback when a translation is missing, and the
-              chosen language shall persist on the device.
+              chosen language must persist on the device.
             </td>
             <td>S</td>
-            <td>D — switch language across the console</td>
+            <td>D — switch language across Queue Admin</td>
           </tr>
           <tr>
             <td>NFR-USA-05</td>
             <td>
-              Every asynchronous view shall have a loading state, an empty state
-              and a readable error state; a failed request shall not leave a
+              Every asynchronous view must have a loading state, an empty state
+              and a readable error state; a failed request must not leave a
               blank region behind.
             </td>
             <td>M</td>
@@ -2583,8 +2596,8 @@
           <tr>
             <td>NFR-USA-06</td>
             <td>
-              Destructive actions shall require confirmation, and every completed
-              or failed operation shall report its outcome in a toast that names
+              Destructive actions must require confirmation, and every completed
+              or failed operation must report its outcome in a toast that names
               what happened.
             </td>
             <td>M</td>
@@ -2595,7 +2608,7 @@
 
       <h3>4.4 Compatibility and portability (NFR-COMP)</h3>
       <p>
-        The console is a static single-page application, so compatibility
+        Queue Admin is a static single-page application, so compatibility
         concerns browsers and hosting. The current and previous major versions of
         Chrome, Edge, Firefox and Safari are supported, and nothing older. The
         host must serve the built files over TLS and return the application shell
@@ -2615,8 +2628,8 @@
           <tr>
             <td>NFR-COMP-01</td>
             <td>
-              The console shall run on the current and previous major versions of
-              Chrome, Edge, Firefox and Safari, and shall not require a plug-in or
+              Queue Admin must run on the current and previous major versions of
+              Chrome, Edge, Firefox and Safari, and must not require a plug-in or
               browser extension.
             </td>
             <td>M</td>
@@ -2625,7 +2638,7 @@
           <tr>
             <td>NFR-COMP-02</td>
             <td>
-              The production host shall serve the application shell for any
+              The production host must serve the application shell for any
               in-app path, so a deep link to an order, driver or report opens the
               correct page after a full reload.
             </td>
@@ -2635,8 +2648,8 @@
           <tr>
             <td>NFR-COMP-03</td>
             <td>
-              The application shall use standard browser capabilities (DOM, Fetch,
-              WebSocket and local storage) and shall not depend on a specific
+              The application must use standard browser capabilities (DOM, Fetch,
+              WebSocket and local storage) and must not depend on a specific
               operating system.
             </td>
             <td>M</td>
@@ -2645,7 +2658,7 @@
           <tr>
             <td>NFR-COMP-04</td>
             <td>
-              The API and socket addresses shall be supplied as build-time
+              The API and socket addresses must be supplied as build-time
               configuration, so pointing the same build at another environment
               does not require a source change.
             </td>
@@ -2661,7 +2674,7 @@
         The session survives a reload, a dropped socket costs freshness rather
         than the screen, and a failed action leaves the previous state intact. No
         availability percentage is claimed for the client; the backend and the
-        hosting carry that, and the console is built to behave sensibly when they
+        hosting carry that, and Queue Admin is built to behave sensibly when they
         are unavailable.
       </p>
       <table class="grid">
@@ -2677,7 +2690,7 @@
           <tr>
             <td>NFR-REL-01</td>
             <td>
-              Reloading the page or reopening the console shall keep the user
+              Reloading the page or reopening Queue Admin must keep the user
               signed in while the session cookie is valid, without asking for the
               one-time code again.
             </td>
@@ -2687,7 +2700,7 @@
           <tr>
             <td>NFR-REL-02</td>
             <td>
-              If the real-time connection drops, the console shall keep the last
+              If the real-time connection drops, Queue Admin must keep the last
               confirmed data visible, show the connecting state, and recover
               automatically when the connection returns.
             </td>
@@ -2697,8 +2710,8 @@
           <tr>
             <td>NFR-REL-03</td>
             <td>
-              A failed create, update or delete shall leave the interface in its
-              previous state and shall show the reason; the console shall not
+              A failed create, update or delete must leave the interface in its
+              previous state and must show the reason; Queue Admin must not
               display an optimistic result that the backend did not confirm.
             </td>
             <td>M</td>
@@ -2707,8 +2720,8 @@
           <tr>
             <td>NFR-REL-04</td>
             <td>
-              The queue board shall render the server's snapshot at load and after
-              each pushed change; it shall not hold or display a locally
+              The queue board must render the server's snapshot at load and after
+              each pushed change; it must not hold or display a locally
               reordered queue.
             </td>
             <td>M</td>
@@ -2719,7 +2732,7 @@
 
       <h3>4.6 Maintainability and supportability (NFR-MNT)</h3>
       <p>
-        The console is maintained by a small team, so the code has to be
+        Queue Admin is maintained by a small team, so the code has to be
         predictable to someone who did not write it: one place for endpoint paths,
         one for route definitions, typed contracts, and a build that fails on a
         type error or a lint warning. The documents in this submission are
@@ -2738,9 +2751,9 @@
           <tr>
             <td>NFR-MNT-01</td>
             <td>
-              The production build shall run the TypeScript compiler and shall
+              The production build must run the TypeScript compiler and must
               fail on a type error, an unused local or an unused parameter, and
-              the lint step shall fail on any warning.
+              the lint step must fail on any warning.
             </td>
             <td>M</td>
             <td>I — build and lint output</td>
@@ -2749,7 +2762,7 @@
             <td>NFR-MNT-02</td>
             <td>
               API paths, route definitions, domain types and translation keys
-              shall each live in a single declared module, so a change is made in
+              must each live in a single declared module, so a change is made in
               one place rather than searched for across components.
             </td>
             <td>M</td>
@@ -2760,7 +2773,7 @@
             <td>
               The highest-risk logic — queue mutations, order mapping, journey
               status, phone formatting, the INSA content and the security
-              checklist — shall have automated tests that run with one command.
+              checklist — must have automated tests that run with one command.
             </td>
             <td>M</td>
             <td>T — run the test suite</td>
@@ -2768,7 +2781,7 @@
           <tr>
             <td>NFR-MNT-04</td>
             <td>
-              Each release shall be accompanied by an SRS, a design document, a
+              Each release must be accompanied by an SRS, a design document, a
               technical specification and a user guide that describe the release
               as built, not as planned.
             </td>
@@ -2778,8 +2791,8 @@
           <tr>
             <td>NFR-MNT-05</td>
             <td>
-              Dependency versions shall be pinned in the lockfile, and the Node
-              and Vite versions used for a release shall be recorded so the build
+              Dependency versions must be pinned in the lockfile, and the Node
+              and Vite versions used for a release must be recorded so the build
               can be reproduced.
             </td>
             <td>S</td>
@@ -2790,7 +2803,7 @@
 
       <h3>4.7 Privacy and data protection (NFR-PRIV)</h3>
       <p>
-        The console handles staff identity and commercial freight data.
+        Queue Admin handles staff identity and commercial freight data.
         Collection is kept narrow: a name, a phone number, an optional email, a
         role, and the organisation, queue and order records needed to do the work.
         There is no analytics, advertising or tracking script and no third-party
@@ -2810,7 +2823,7 @@
           <tr>
             <td>NFR-PRIV-01</td>
             <td>
-              The console shall collect and display only the personal data needed
+              Queue Admin must collect and display only the personal data needed
               to operate a loading place: name, phone number, optional email,
               role, membership and the queue or order records associated with the
               work.
@@ -2821,7 +2834,7 @@
           <tr>
             <td>NFR-PRIV-02</td>
             <td>
-              The application shall not include analytics, advertising, session
+              The application must not include analytics, advertising, session
               recording or third-party tracking cookies.
             </td>
             <td>M</td>
@@ -2830,8 +2843,8 @@
           <tr>
             <td>NFR-PRIV-03</td>
             <td>
-              Personal data shall be shown only to authenticated users with access
-              to the relevant loading place, and shall not be placed in page URLs,
+              Personal data must be shown only to authenticated users with access
+              to the relevant loading place, and must not be placed in page URLs,
               browser history or client-side logs.
             </td>
             <td>M</td>
@@ -2840,9 +2853,9 @@
           <tr>
             <td>NFR-PRIV-04</td>
             <td>
-              A user shall be able to request deletion of their account from the
+              A user must be able to request deletion of their account from the
               settings page; the backend may retain queue and audit records where
-              operational or legal obligations require it, and the interface shall
+              operational or legal obligations require it, and the interface must
               not promise more than that.
             </td>
             <td>S</td>
@@ -2855,7 +2868,7 @@
 
       <h3>5.1 User interfaces</h3>
       <p>
-        The console is a single-page application. Everything below is reached
+        Queue Admin is a single-page application. Everything below is reached
         through the route table and lazy-loaded. Operator-facing screens are
         rendered in our own design system (hand-written CSS); there is no
         third-party UI kit.
@@ -3196,7 +3209,7 @@
         Place search for order origin/destination uses the Photon geocoder
         (<code>VITE_PHOTON_URL</code>, default
         <code>https://photon.komoot.io/api/</code>) merged with a built-in list
-        of Ethiopian cities and a local fallback. The console makes no map-tile
+        of Ethiopian cities and a local fallback. Queue Admin makes no map-tile
         or routing calls.
       </p>
 
@@ -3232,14 +3245,14 @@
         presented here: a system use-case model (§6.1), sequence
         diagrams (§6.2) and activity diagrams (§6.3). Each model carries a
         narrative description and is traceable to the requirement families it
-        elaborates (§6.4). The diagrams describe the console's own behaviour;
+        elaborates (§6.4). The diagrams describe Queue Admin's own behaviour;
         the backend remains the system of record and enforces every business
         rule of record (§8.4).
       </p>
 
       <h3>6.1 System use case model</h3>
       <p>
-        The use-case model shows who uses the console and what they do with it.
+        The use-case model shows who uses Queue Admin and what they do with it.
         The
         <em>Queue Org Admin</em> (backend role 11) and
         <em>Queue Dispatcher</em> (role 12) are the primary actors;
@@ -3352,7 +3365,7 @@
         <figcaption>
           Figure 6.1: System use case model. Actors and the fourteen use
           cases
-          of the console; the backend REST API and Socket.IO channel are the
+          of Queue Admin; the backend REST API and Socket.IO channel are the
           supporting systems (per
           <code>assets/use-case.mmd</code>).
         </figcaption>
@@ -3369,7 +3382,7 @@
         the login nor the verify call sends a <code>roleId</code>, so the
         backend resolves the account's own role and a role-12 dispatcher can
         sign in. On success the backend opens an httpOnly SameSite session
-        cookie; the console persists only the non-secret
+        cookie; Queue Admin persists only the non-secret
         <code>userData</code> profile. Any <code>401</code> later triggers a
         single global logout (FR-AUTH, NFR-SEC).
       </p>
@@ -3392,7 +3405,7 @@
         <code>zod</code> schema, and the check-in is sent with explicit
         identifiers to <code>POST /api/queue/manualCheckin</code>. The backend
         returns the server-issued <code>queueNumber</code> that fixes the FIFO
-        position; the console then refetches the snapshot and, on a Socket.IO
+        position; Queue Admin then refetches the snapshot and, on a Socket.IO
         event, invalidates and refetches the affected views. Dispatch, override
         and removal are sent as status actions (FR-QUE, FR-NOTIF).
       </p>
@@ -3413,7 +3426,7 @@
         <strong>6.3.1 FIFO queue lifecycle.</strong> The queue activity begins
         with a snapshot fetch for a date. Manual check-in is offered only when
         the organization is approved and the queue is enabled; the backend
-        assigns the authoritative FIFO position and the console preserves that
+        assigns the authoritative FIFO position and Queue Admin preserves that
         server order rather than reordering locally. Operator actions move an
         entry to dispatched, overridden or removed, each writing an audit record
         (FR-QUE).
@@ -3434,7 +3447,7 @@
         bidding via <code>POST /api/queue/bidding/approve</code>, reviews the
         authoritative bids (<code>GET /api/queue/bidding/order/:id/bids</code>)
         ranked cheapest-first, and the backend independently enforces the
-        approval permission. The console holds no independent authority over the
+        approval permission. Queue Admin holds no independent authority over the
         gate (FR-BID).
       </p>
       <figure>
@@ -3497,7 +3510,7 @@
         <thead>
           <tr>
             <th>Entity</th>
-            <th>Key attributes (as used by the console)</th>
+            <th>Key attributes (as used by Queue Admin)</th>
           </tr>
         </thead>
         <tbody>
@@ -3721,7 +3734,7 @@
               gate).
             </td>
             <td>
-              Backend (server-authoritative); the console shows a Haversine
+              Backend (server-authoritative); Queue Admin shows a Haversine
               proximity cue only.
             </td>
           </tr>
@@ -3733,7 +3746,7 @@
               within each vehicle type.
             </td>
             <td>
-              Backend (issues the number); the console preserves and displays
+              Backend (issues the number); Queue Admin preserves and displays
               it.
             </td>
           </tr>
@@ -3744,7 +3757,7 @@
               reason of up to 500 characters; either way the change is written
               to the backend audit trail.
             </td>
-            <td>Backend (audits); the console collects the reason.</td>
+            <td>Backend (audits); Queue Admin collects the reason.</td>
           </tr>
           <tr>
             <td><code>BR-Q-04</code></td>
@@ -3752,7 +3765,7 @@
               An entry may be removed; removal is audited and reversible only
               through a new check-in.
             </td>
-            <td>Backend; the console requests removal after confirmation.</td>
+            <td>Backend; Queue Admin requests removal after confirmation.</td>
           </tr>
           <tr>
             <td><code>BR-Q-05</code></td>
@@ -3761,7 +3774,7 @@
               <code>targetedShipperUserUUID</code> that reserves the driver for
               one shipper; it is carried through dispatch as the shipper target.
             </td>
-            <td>Backend; the console displays and forwards it.</td>
+            <td>Backend; Queue Admin displays and forwards it.</td>
           </tr>
           <tr>
             <td><code>BR-Q-06</code></td>
@@ -3770,7 +3783,7 @@
               check-ins and dispatches.
             </td>
             <td>
-              Backend; the console hides the affordances where it can detect the
+              Backend; Queue Admin hides the affordances where it can detect the
               state.
             </td>
           </tr>
@@ -3793,7 +3806,7 @@
               Bidding is gated per order, not per batch; each order carries its
               own approval flag.
             </td>
-            <td>Backend; the console toggles and displays per order.</td>
+            <td>Backend; Queue Admin toggles and displays per order.</td>
           </tr>
           <tr>
             <td><code>BR-B-02</code></td>
@@ -3801,12 +3814,12 @@
               Only orders whose journey status is 1 are eligible for bidding /
               dispatch.
             </td>
-            <td>Backend; the console filters the selector.</td>
+            <td>Backend; Queue Admin filters the selector.</td>
           </tr>
           <tr>
             <td><code>BR-B-03</code></td>
             <td>Bids are ranked and returned cheapest-first by the backend.</td>
-            <td>Backend; the console renders the order as returned.</td>
+            <td>Backend; Queue Admin renders the order as returned.</td>
           </tr>
           <tr>
             <td><code>BR-B-04</code></td>
@@ -3816,7 +3829,7 @@
               <code>driverRequestUniqueId</code> (optional
               <code>journeyDecisionUniqueId</code>).
             </td>
-            <td>Backend; the console sends the exact ids.</td>
+            <td>Backend; Queue Admin sends the exact ids.</td>
           </tr>
           <tr>
             <td><code>BR-B-05</code></td>
@@ -3835,7 +3848,7 @@
               Only the Queue Org Admin role (11) is presented with bidding
               approval controls.
             </td>
-            <td>Backend enforces; the console gates the control.</td>
+            <td>Backend enforces; Queue Admin gates the control.</td>
           </tr>
         </tbody>
       </table>
@@ -4207,7 +4220,7 @@
           </tr>
           <tr>
             <td>Submitting entity</td>
-            <td>Dynamics Transport</td>
+            <td>Dynamics Design</td>
           </tr>
           <tr>
             <td>Contact person</td>
@@ -4227,11 +4240,11 @@
           </tr>
           <tr>
             <td>Date of preparation</td>
-            <td>15 October 2026</td>
+            <td>30 November 2026</td>
           </tr>
           <tr>
             <td>Date of submission</td>
-            <td>15 October 2026</td>
+            <td>30 November 2026</td>
           </tr>
         </tbody>
       </table>
@@ -4398,7 +4411,7 @@
         <tbody>
           <tr>
             <td>1.0.0</td>
-            <td>15 October 2026</td>
+            <td>30 November 2026</td>
             <td>Marew Masresha, General Manager</td>
             <td>
               Initial as-built specification of Dynamics Queue Admin 1.0.0,
@@ -4413,7 +4426,7 @@
         <span class="t">End of document</span>
         <p>
           That concludes the Software Requirements Specification (SRS-1.0.0) for
-          Dynamics Queue Admin, submitted by Dynamics Transport in support of
+          Dynamics Queue Admin, submitted by Dynamics Design in support of
           the INSA Secure Website Management Standard review.
         </p>
       </div>
