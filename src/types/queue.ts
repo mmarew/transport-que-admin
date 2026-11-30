@@ -46,9 +46,13 @@ export interface AuthUser {
   roleId: number;
 }
 
-export interface LoginResponse {
+export interface RequestOtpResponse {
   message: string;
-  data: AuthUser;
+  messageDetail?: string;
+}
+
+export interface LoginResponse extends RequestOtpResponse {
+  data?: AuthUser;
 }
 
 export interface VerifyOtpResponse {

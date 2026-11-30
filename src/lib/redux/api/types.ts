@@ -29,7 +29,12 @@ export interface RequestOtpArgs {
   roleId: number;
 }
 
-export type RequestOtpResponse = ApiData<AuthUserRecord>;
+// POST /api/user/loginUser returns a deliberately generic body so it cannot be
+// used to enumerate accounts. Auth data is only returned by OTP verification.
+export interface RequestOtpResponse {
+  message: string;
+  messageDetail?: string;
+}
 
 export interface VerifyOtpArgs {
   phoneNumber: string;

@@ -3,20 +3,20 @@ import { OTP_ERROR_MESSAGE } from "../utils/parseError";
 import {
   QUEUE_ORG_ADMIN_ROLE,
   type LoginResponse,
+  type RequestOtpResponse,
   type VerifyOtpResponse,
 } from "../types/queue";
 
 /**
  * Request a login OTP for an existing user.
  *
- * roleId/statusId are still sent for compatibility with the current backend:
- * loginUser filters UserRole by roleId when it is supplied, so asserting 11
- * would block a role-12 dispatcher. The backend MUST derive the role from the
- * authenticated session/UserRole instead of trusting this client value; remove
- * these fields only after that server-side change is deployed.
+ * roleId/statusId are kept for backwards compatibility with older backends.
+ * The hardened backend no longer filters UserRole by this client value (to
+ * avoid account/role enumeration) and derives the role from UserRole during
+ * OTP verification; these fields can be removed in a follow-up cleanup.
  */
 export const requestLoginOtp = (phoneNumber: string) =>
-  api.post<LoginResponse>("/user/loginUser", {
+  api.post<RequestOtpResponse>("/user/loginUser", {
     phoneNumber,
     roleId: QUEUE_ORG_ADMIN_ROLE,
     statusId: 1,
