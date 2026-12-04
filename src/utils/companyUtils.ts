@@ -105,25 +105,7 @@ export function resolveTargetCompanyUniqueId(explicitId?: string | null): string
     // ignore
   }
 
-  // 4. Check drRoute_auth
-  try {
-    const rawDr = getStorageItem("drRoute_auth");
-    if (rawDr) {
-      const parsed = JSON.parse(rawDr);
-      const id =
-        parsed?.activeCompanyId ||
-        parsed?.userData?.companyUniqueId ||
-        parsed?.userData?.targetCompanyUniqueId ||
-        parsed?.userData?.company?.companyUniqueId;
-      if (id && typeof id === "string" && id.trim()) {
-        return id.trim();
-      }
-    }
-  } catch {
-    // ignore
-  }
-
-  // 5. Fallback: userUniqueId if user session exists
+  // 4. Fallback: userUniqueId if user session exists
   try {
     const auth = getStoredAuth();
     const user = auth?.userData;

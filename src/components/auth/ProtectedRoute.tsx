@@ -17,7 +17,7 @@ export function ProtectedRoute({
   children,
   requireOrg = true,
 }: ProtectedRouteProps) {
-  const { auth } = useAuth();
+  const { auth, isSessionReady } = useAuth();
   const location = useLocation();
   // Always call the hook; `skip` keeps it idle without auth or on /setup-org.
   const {
@@ -30,6 +30,12 @@ export function ProtectedRoute({
   } = useListQueueOrganizationsQuery(undefined, {
     skip: !auth?.userData || !requireOrg,
   });
+
+  // Wait for the cookie-backed /user/self check before deciding. Rendering the
+  // login redirect early would bounce a valid session on every reload.
+  if (!isSessionReady) {
+    return null;
+  }
 
   // Not logged in → go to login
   if (!auth?.userData) {

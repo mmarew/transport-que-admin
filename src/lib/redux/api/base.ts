@@ -100,8 +100,7 @@ export const api = createApi({
   // RTK Query even when everything is injected later.
   //
   // INJECTED ENDPOINTS BY MODULE (src/lib/redux/api/*_endpoints.ts):
-//   authEndpoints.ts   — requestLoginOtp (mutation), verifyOtp (mutation,
-//                        persists non-secret userData via storeAuth),
+//   authEndpoints.ts   — requestLoginOtp (mutation), verifyOtp (mutation),
 //                        registerUser (mutation)
   //   queueOrganizationEndpoints.ts —
   //       listQueueOrganizations (query), getQueueOrganization (query),

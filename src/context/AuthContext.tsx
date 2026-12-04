@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useCallback, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useCallback, useMemo, useState, type ReactNode } from "react";
 import { useDispatch } from "react-redux";
 import { clearAuth, getStoredAuth, storeAuth, type StoredAuth } from "../lib/auth";
 import { api } from "../lib/api";
@@ -6,9 +6,12 @@ import appAPIs from "../utils/constant";
 import { connectSocket, disconnectSocket } from "../lib/socket";
 import { setAuth as setReduxAuth, logout as logoutRedux } from "../lib/redux/slices/authSlice";
 import { useAppSelector } from "../lib/redux/hooks";
+import { fetchSelfUser } from "../services/auth.service";
 
 export interface AuthContextValue {
   auth: StoredAuth | null;
+  /** True once the cookie-backed session has been checked on this page load. */
+  isSessionReady: boolean;
   setAuth: (auth: StoredAuth) => void;
   /** Revokes the server session (bounded), then clears local auth state. */
   logout: () => Promise<void>;
@@ -22,6 +25,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // dispatches logout() (see lib/redux/api/base.ts), which flips this to null
   // too — so authed pages unmount instead of re-firing doomed requests.
   const auth = useAppSelector((state) => state.auth.auth);
+  const [isSessionReady, setIsSessionReady] = useState(false);
+
+  // Rehydrate identity from the httpOnly cookie once per page load. The user
+  // profile is held in memory only; localStorage is never an auth source.
+  useEffect(() => {
+    let active = true;
+
+    const bootstrap = async () => {
+      try {
+        const userData = await fetchSelfUser();
+        if (!active) return;
+        if (userData) {
+          storeAuth({ userData });
+          dispatch(setReduxAuth({ userData }));
+        } else {
+          clearAuth();
+          dispatch(logoutRedux());
+        }
+      } catch {
+        if (!active) return;
+        clearAuth();
+        dispatch(logoutRedux());
+      } finally {
+        if (active) setIsSessionReady(true);
+      }
+    };
+
+    void bootstrap();
+
+    return () => {
+      active = false;
+    };
+  }, [dispatch]);
 
   useEffect(() => {
     if (auth?.userData) {
@@ -56,8 +92,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [dispatch]);
 
   const contextValue = useMemo(
-    () => ({ auth, setAuth, logout }),
-    [auth, setAuth, logout]
+    () => ({ auth, isSessionReady, setAuth, logout }),
+    [auth, isSessionReady, setAuth, logout]
   );
 
   return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;
@@ -69,6 +105,7 @@ export function useAuth(): AuthContextValue {
     const stored = getStoredAuth();
     return {
       auth: stored,
+      isSessionReady: true,
       setAuth: () => {},
       logout: () => Promise.resolve(),
     };

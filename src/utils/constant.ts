@@ -20,6 +20,7 @@ const appAPIs = {
     loginAPI: "/user/loginUser",
     verifyOtpAPI: "/user/verifyUserByOTP",
     registerUserAPI: "/user/createUser",
+    selfUserAPI: "/user/self",
     logoutAPI: "/user/logout",
 
     // ── Queue organizations ───────────────────────────────────────────────

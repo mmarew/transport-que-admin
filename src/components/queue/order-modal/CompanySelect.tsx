@@ -56,10 +56,15 @@ export function CompanySelect({
       if (rawCached) {
         const parsed = JSON.parse(rawCached);
         if (Array.isArray(parsed)) {
-          parsed.forEach((c: any) => {
-            const id = c.companyUniqueId || c.uniqueId || c.id;
-            const name = c.companyName || c.name;
-            add(id, name);
+          parsed.forEach((c: unknown) => {
+            if (!c || typeof c !== "object") return;
+            const record = c as Record<string, unknown>;
+            const id = record.companyUniqueId ?? record.uniqueId ?? record.id;
+            const name = record.companyName ?? record.name;
+            add(
+              typeof id === "string" ? id : null,
+              typeof name === "string" ? name : null,
+            );
           });
         }
       }
@@ -73,7 +78,12 @@ export function CompanySelect({
   useEffect(() => {
     if (apiCompanies?.data && Array.isArray(apiCompanies.data) && apiCompanies.data.length > 0) {
       try {
-        localStorage.setItem("cachedCompanies", JSON.stringify(apiCompanies.data));
+        // Cache only the picker label/id, never contact or address fields.
+        const minimal = apiCompanies.data.map((c) => ({
+          companyUniqueId: c.companyUniqueId,
+          companyName: c.companyName,
+        }));
+        localStorage.setItem("cachedCompanies", JSON.stringify(minimal));
       } catch {
         // ignore
       }

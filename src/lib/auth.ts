@@ -1,5 +1,9 @@
 const AUTH_STORAGE_KEY = "queueadmin:user";
 const LEGACY_AUTH_STORAGE_KEY = "queueadmin:auth";
+const LEGACY_TOKEN_KEYS = ["drAx_tk_9f", "token"];
+// Cached server records are session-scoped and must not outlive the sign-out on
+// a shared browser, even though only the picker label/id is written now.
+const SESSION_CACHE_KEYS = ["cachedCompanies"];
 
 export interface StoredUser {
   userId: number;
@@ -14,73 +18,53 @@ export interface StoredAuth {
   userData: StoredUser;
 }
 
-// Sessions are tracked by an httpOnly cookie (JWT never touches JS-accessible
-// storage). We only persist the non-secret user profile so the UI can render
-// the user's name/role across reloads. A one-time migration drops any legacy
-// queueadmin:auth record that still held a JWT token.
-const readStorage = (key: string): string | null => {
-  const localValue = localStorage.getItem(key);
-  if (localValue != null) return localValue;
-  const legacy = sessionStorage.getItem(key);
-  if (legacy) {
-    localStorage.setItem(key, legacy);
-    sessionStorage.removeItem(key);
-    return legacy;
-  }
-  return null;
-};
+// Session identity is kept in memory only. The browser-owned httpOnly cookie is
+// the actual credential; AuthContext rehydrates this profile from /user/self
+// on every page load. Persisting the profile (name, phone, email, role) in
+// localStorage is what INSA reported as CWE-922, so it is deliberately gone.
+let currentAuth: StoredAuth | null = null;
 
-const purgeLegacyAuth = (): void => {
-  const legacy = readStorage(LEGACY_AUTH_STORAGE_KEY);
-  if (legacy) {
-    try {
-      const parsed = JSON.parse(legacy);
-      if (parsed?.userData) {
-        localStorage.setItem(
-          AUTH_STORAGE_KEY,
-          JSON.stringify({ userData: parsed.userData }),
-        );
-      }
-    } catch {
-      // corrupt legacy record — just drop it
-    }
-    localStorage.removeItem(LEGACY_AUTH_STORAGE_KEY);
-    sessionStorage.removeItem(LEGACY_AUTH_STORAGE_KEY);
+const purgeLegacyStorage = (): void => {
+  try {
+    [
+      AUTH_STORAGE_KEY,
+      LEGACY_AUTH_STORAGE_KEY,
+      ...LEGACY_TOKEN_KEYS,
+    ].forEach((key) => {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    });
+  } catch {
+    // Storage unavailable — nothing else to do.
   }
 };
 
 export function getStoredAuth(): StoredAuth | null {
-  try {
-    purgeLegacyAuth();
-    const raw = readStorage(AUTH_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed?.userData) return parsed as StoredAuth;
-    }
-    return null;
-  } catch {
-    return null;
-  }
+  // Remove data written by older releases before returning the in-memory user.
+  purgeLegacyStorage();
+  return currentAuth;
 }
 
 export function storeAuth(auth: StoredAuth): void {
-  localStorage.setItem(
-    AUTH_STORAGE_KEY,
-    JSON.stringify({ userData: auth.userData }),
-  );
-  sessionStorage.removeItem(AUTH_STORAGE_KEY);
-  localStorage.removeItem(LEGACY_AUTH_STORAGE_KEY);
-  sessionStorage.removeItem(LEGACY_AUTH_STORAGE_KEY);
+  currentAuth = auth;
+  purgeLegacyStorage();
 }
 
 export function clearAuth(): void {
-  localStorage.removeItem(AUTH_STORAGE_KEY);
-  sessionStorage.removeItem(AUTH_STORAGE_KEY);
-  localStorage.removeItem(LEGACY_AUTH_STORAGE_KEY);
-  sessionStorage.removeItem(LEGACY_AUTH_STORAGE_KEY);
+  currentAuth = null;
+  purgeLegacyStorage();
+  try {
+    for (const key of SESSION_CACHE_KEYS) {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    }
+  } catch {
+    // Storage unavailable — nothing else to do.
+  }
 }
 
 /** JWT is delivered via httpOnly cookie; there is no token to read. */
 export function getToken(): string | null {
+  purgeLegacyStorage();
   return null;
 }

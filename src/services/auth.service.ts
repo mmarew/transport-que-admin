@@ -1,7 +1,9 @@
 import { api } from "../lib/api";
 import { OTP_ERROR_MESSAGE } from "../utils/parseError";
+import appAPIs from "../utils/constant";
 import {
   QUEUE_ORG_ADMIN_ROLE,
+  type AuthUser,
   type LoginResponse,
   type RequestOtpResponse,
   type VerifyOtpResponse,
@@ -60,3 +62,43 @@ export const registerUser = (body: {
     userRoleStatusDescription:
       "this role is used to manage queue organizations, drivers, and dispatches",
   });
+
+interface SelfUserEntry {
+  user?: Partial<AuthUser> & {
+    isPhoneVerified?: number | boolean;
+    isEmailVerified?: number | boolean;
+  };
+  rolesAndStatuses?: Array<{
+    userRoles?: { roleId?: number };
+  }>;
+}
+
+interface SelfResponse {
+  message?: string;
+  data?: SelfUserEntry[];
+}
+
+/**
+ * Rehydrate the signed-in profile from the httpOnly cookie. This is the only
+ * source of user identity after a page load; nothing is read from localStorage.
+ */
+export const fetchSelfUser = async (): Promise<AuthUser | null> => {
+  const response = await api.get<SelfResponse>(appAPIs.selfUserAPI);
+  const entry = response.data?.data?.[0];
+  const raw = entry?.user;
+  if (!raw?.userUniqueId) return null;
+
+  return {
+    userId: Number(raw.userId ?? 0),
+    userUniqueId: String(raw.userUniqueId),
+    fullName: String(raw.fullName ?? ""),
+    phoneNumber: String(raw.phoneNumber ?? ""),
+    email: String(raw.email ?? ""),
+    isPhoneVerified: Number(raw.isPhoneVerified ?? 0),
+    isEmailVerified: Number(raw.isEmailVerified ?? 0),
+    userCreatedAt: String(raw.userCreatedAt ?? ""),
+    roleId: Number(
+      entry?.rolesAndStatuses?.[0]?.userRoles?.roleId ?? raw.roleId ?? 0,
+    ),
+  };
+};
