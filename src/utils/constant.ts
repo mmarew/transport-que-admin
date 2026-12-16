@@ -65,7 +65,7 @@ const appAPIs = {
     acceptDriverOfferAPI: "/shipper/acceptDriverOffer",
 
     // ── Reference data ────────────────────────────────────────────────────
-    listVehicleTypesAPI: "/admin/vehicleTypes",
+    listVehicleTypesAPI: "/users/vehicleTypes",
     companiesAPI: "/company/companies",
 }
 export default appAPIs
