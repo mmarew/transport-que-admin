@@ -740,6 +740,13 @@ export const en = {
       "Deactivate this member? They lose queue access immediately, and the record is kept so it can be reactivated.",
     onlyQueueOrgAdminCanManage:
       "Only a Queue Org Admin can manage members.",
+    queueDispatcherCrud: "Queue Dispatchers",
+    queueDispatcherCrudHelper:
+      "Active queue staff can add, deactivate, reactivate, and remove other dispatchers.",
+    addQueueDispatcher: "Add dispatcher",
+    noQueueDispatchers: "No queue dispatchers registered yet.",
+    onlyQueueStaffCanManageDispatchers:
+      "Only active queue staff can manage dispatchers.",
     manageOrg: "Manage Organization",
     terminalManagement: "{{type}} Terminal Management",
     orgDetailsFallback: "Organization details",

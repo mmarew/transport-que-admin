@@ -736,6 +736,13 @@ export const am = {
     confirmRemoveMember: "ይህን አባል ከድርጅቱ ይወግዱ? የመዳገል መብቱን ወዲያውኑ ያስተራርታል፤ አባልነቱም በስርዓት ውስጥ ይጠበቃል።",
     confirmDeactivateMember: "ይህን አባል ማግያት? የመዳገል መብቱን ወዲያውኑ ያስተራርታል፤ መዝገቡ ግን ለማስተካከል ይታያል።",
     onlyQueueOrgAdminCanManage: "አባሎችን መቆጠብበት የሚችል የተራ ድርጅት አስተዳዳሪ ብቻ ነው።",
+    queueDispatcherCrud: "የተራ ዲስፓችክሮች",
+    queueDispatcherCrudHelper:
+      "ንቁ የተራ ሰራተኞች ሌሎች ዲስፓችክሮችን መጨመር፣ ማግያት፣ እንደገና ማንቃት እና ማስወገድ ይችላሉ።",
+    addQueueDispatcher: "ዲስፓችክር ጨምር",
+    noQueueDispatchers: "እስካሁን የተመዘገበ የተራ ዲስፓችክር የለም።",
+    onlyQueueStaffCanManageDispatchers:
+      "ዲስፓችክሮችን መቆጠብ የሚችሉ ንቁ የተራ ሰራተኞች ብቻ ናቸው።",
     adminApprovals: "የአስተዳዳሪ ማጽደቆች",
     approveHelper:
       "ማጽደቅ ተራውን ያነቃል እና የአሽከርካሪ ምዝገባን ያስቻላል።",

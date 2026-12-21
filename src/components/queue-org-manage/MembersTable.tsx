@@ -11,8 +11,8 @@ export interface MembersTableProps {
   members: QueueOrgMember[];
   isLoading: boolean;
   error?: unknown;
-  /** Only a Queue Org Admin (role 11) may mutate membership — the backend
-   *  rejects dispatcher calls in verifyIfUserIsQueueOrgAdmin. */
+  /** Full staff table is shown only to a Queue Org Admin (role 11).
+   *  Dispatchers manage role 12 through QueueDispatcherCrud instead. */
   canManage: boolean;
   isMutating: boolean;
   onAdd: (values: {
