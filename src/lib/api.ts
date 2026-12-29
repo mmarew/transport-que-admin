@@ -1,5 +1,5 @@
 import axios, { AxiosError } from "axios";
-import { clearAuth } from "./auth";
+import { maybeLogoutOn401 } from "./auth";
 import { getBaseUrl } from "@/utils/baseUrl";
 
 export const API_BASE_URL = getBaseUrl();
@@ -11,16 +11,11 @@ export const api = axios.create({
   withCredentials: true,
 });
 
-// Handle 401 globally — clear auth and redirect to login
+// Handle session-expiry 401s in one place.
 api.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
-    if (error.response?.status === 401) {
-      clearAuth();
-      if (!window.location.pathname.startsWith("/login")) {
-        window.location.href = "/login";
-      }
-    }
+    maybeLogoutOn401(error);
     return Promise.reject(error);
   },
 );

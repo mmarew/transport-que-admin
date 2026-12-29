@@ -1,5 +1,5 @@
 import { io, Socket } from "socket.io-client";
-import { getStoredAuth } from "./auth";
+import { getStoredAuth, triggerSessionLogout } from "./auth";
 import { useQueueAdminStore } from "../store/queueAdminStore";
 import type { AuthUser } from "../types/queue";
 
@@ -19,18 +19,8 @@ const activeSubscriptions = new Map<
 // A 401 on the WS handshake means the session cookie is gone. Dispatch the
 // redux logout so every authed page unmounts instead of the app continuing
 // to fire doomed requests. Imported dynamically to avoid module cycles.
-async function clearSessionOnUnauthorizedSocket() {
-  try {
-    const [{ store }, { logout }] = await Promise.all([
-      import("./redux/store"),
-      import("./redux/slices/authSlice"),
-    ]);
-    store.dispatch(logout());
-  } catch (err) {
-    if (import.meta.env.DEV) {
-      console.error("[WebSocket] Failed to clear session:", err);
-    }
-  }
+function clearSessionOnUnauthorizedSocket() {
+  triggerSessionLogout();
 }
 
 let invalidateTimer: ReturnType<typeof setTimeout> | null = null;
@@ -180,12 +170,17 @@ export function connectSocket(
       console.warn("[WebSocket] Connection error:", err.message);
     }
     useQueueAdminStore.getState().setSocketConnected(false);
-    // Session cookie invalid/expired: stop retrying and end the session.
-    // An endless reconnect loop just hammers the backend and risks rate limits.
+    // Session cookie invalid/expired: stop retrying and end the session
+    // through the single logout point. A permission error (forbidden) is not
+    // a session expiry and must not log the user out.
     const msg = `${err?.message || ""}`.toLowerCase();
-    if (msg.includes("unauthorized") || msg.includes("token") || msg.includes("forbidden")) {
+    const isSessionExpiry =
+      msg.includes("unauthorized") ||
+      msg.includes("token") ||
+      msg.includes("invalid token");
+    if (isSessionExpiry) {
       disconnectSocket();
-      void clearSessionOnUnauthorizedSocket();
+      clearSessionOnUnauthorizedSocket();
     }
   });
 

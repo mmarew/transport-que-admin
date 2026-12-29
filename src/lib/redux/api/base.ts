@@ -4,7 +4,7 @@ import type {
   FetchArgs,
   FetchBaseQueryError,
 } from "@reduxjs/toolkit/query";
-import { logout } from "@/lib/redux/slices/authSlice";
+import { maybeLogoutOn401 } from "@/lib/auth";
 import { getBaseUrl } from "@/utils/baseUrl";
 
 // WHAT IS fetchBaseQuery?
@@ -61,7 +61,10 @@ const baseQueryWithReauth: BaseQueryFn<
 > = async (args, apiCtx, extraOptions) => {
   const result = await rawBaseQuery(args, apiCtx, extraOptions);
   if (result.error && result.error.status === 401) {
-    apiCtx.dispatch(logout());
+    maybeLogoutOn401({
+      response: { status: 401, data: result.error.data },
+      config: { url: typeof args === "string" ? args : args?.url },
+    });
   }
   return result;
 };

@@ -43,10 +43,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           clearAuth();
           dispatch(logoutRedux());
         }
-      } catch {
+      } catch (err) {
         if (!active) return;
-        clearAuth();
-        dispatch(logoutRedux());
+        const status = (err as { response?: { status?: number } })?.response?.status;
+        // Session-expiry 401s are handled centrally (see lib/auth); avoid a
+        // second logout path here.
+        if (status !== 401) {
+          clearAuth();
+          dispatch(logoutRedux());
+        }
       } finally {
         if (active) setIsSessionReady(true);
       }
@@ -57,6 +62,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
+  }, [dispatch]);
+
+  // Centralised 401 handling (see lib/auth maybeLogoutOn401) broadcasts
+  // auth:logout; react to it in one place instead of clearing state inline.
+  useEffect(() => {
+    const handler = () => {
+      clearAuth();
+      dispatch(logoutRedux());
+    };
+    window.addEventListener("auth:logout", handler);
+    return () => window.removeEventListener("auth:logout", handler);
   }, [dispatch]);
 
   useEffect(() => {
